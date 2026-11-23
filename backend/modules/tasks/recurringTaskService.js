@@ -23,28 +23,37 @@ const nextDueDateSkippingExdates = (task, fromDate, timezone = 'UTC') => {
     return next;
 };
 
-// A timed due date is a wall-clock time ("09:00 every Monday"), so stepping it
-// in UTC drifts by an hour across DST. Step the calendar date from local noon
-// (far from any DST gap) and rebuild the instant with the original local time.
-const calculateNextTimedDueDate = (task, fromDate, timezone) => {
+// The recurrence calculations read calendar fields in UTC, but a due date is the
+// user's local day (stored as the end of that day in UTC). Run them on the
+// local date and clock, then turn the result back into an instant.
+const inLocalTime = (fromDate, timezone, calculate) => {
     const local = moment.tz(fromDate, timezone);
-    const wallTime = local.format('HH:mm:ss.SSS');
-    const localDate = local.format('YYYY-MM-DD');
-    const isWeekly = task.recurrence_type === 'weekly';
-
-    // Weekly stepping reads the weekday in the timezone; the other types read
-    // UTC calendar fields, so they get UTC noon of the local date.
-    const anchor = isWeekly
-        ? moment.tz(`${localDate} 12:00`, 'YYYY-MM-DD HH:mm', timezone).toDate()
-        : new Date(`${localDate}T12:00:00.000Z`);
-    const nextAnchor = advanceDueDate(task, anchor, timezone);
-    if (!nextAnchor) return null;
-
-    const nextDate = isWeekly
-        ? moment.tz(nextAnchor, timezone).format('YYYY-MM-DD')
-        : nextAnchor.toISOString().slice(0, 10);
+    const next = calculate(
+        new Date(
+            Date.UTC(
+                local.year(),
+                local.month(),
+                local.date(),
+                local.hours(),
+                local.minutes(),
+                local.seconds(),
+                local.milliseconds()
+            )
+        )
+    );
     return moment
-        .tz(`${nextDate} ${wallTime}`, 'YYYY-MM-DD HH:mm:ss.SSS', timezone)
+        .tz(
+            {
+                year: next.getUTCFullYear(),
+                month: next.getUTCMonth(),
+                date: next.getUTCDate(),
+                hour: next.getUTCHours(),
+                minute: next.getUTCMinutes(),
+                second: next.getUTCSeconds(),
+                millisecond: next.getUTCMilliseconds(),
+            },
+            timezone
+        )
         .toDate();
 };
 
@@ -58,50 +67,50 @@ const calculateNextDueDate = (task, fromDate, timezone = 'UTC') => {
         return null;
     }
 
-    if (task.due_has_time) {
-        return calculateNextTimedDueDate(task, fromDate, timezone);
-    }
-    return advanceDueDate(task, fromDate, timezone);
-};
-
-const advanceDueDate = (task, fromDate, timezone) => {
     const startDate = new Date(fromDate.getTime());
 
     switch (task.recurrence_type) {
         case 'daily':
-            return calculateDailyRecurrence(
-                startDate,
-                task.recurrence_interval || 1
+            return inLocalTime(startDate, timezone, (date) =>
+                calculateDailyRecurrence(date, task.recurrence_interval || 1)
             );
 
         case 'weekly':
-            return calculateWeeklyRecurrence(
-                startDate,
-                task.recurrence_interval || 1,
-                task.recurrence_weekday,
-                task.recurrence_weekdays,
-                timezone
+            return inLocalTime(startDate, timezone, (date) =>
+                calculateWeeklyRecurrence(
+                    date,
+                    task.recurrence_interval || 1,
+                    task.recurrence_weekday,
+                    task.recurrence_weekdays,
+                    'UTC'
+                )
             );
 
         case 'monthly':
-            return calculateMonthlyRecurrence(
-                startDate,
-                task.recurrence_interval || 1,
-                task.recurrence_month_day
+            return inLocalTime(startDate, timezone, (date) =>
+                calculateMonthlyRecurrence(
+                    date,
+                    task.recurrence_interval || 1,
+                    task.recurrence_month_day
+                )
             );
 
         case 'monthly_weekday':
-            return calculateMonthlyWeekdayRecurrence(
-                startDate,
-                task.recurrence_interval || 1,
-                task.recurrence_weekday,
-                task.recurrence_week_of_month
+            return inLocalTime(startDate, timezone, (date) =>
+                calculateMonthlyWeekdayRecurrence(
+                    date,
+                    task.recurrence_interval || 1,
+                    task.recurrence_weekday,
+                    task.recurrence_week_of_month
+                )
             );
 
         case 'monthly_last_day':
-            return calculateMonthlyLastDayRecurrence(
-                startDate,
-                task.recurrence_interval || 1
+            return inLocalTime(startDate, timezone, (date) =>
+                calculateMonthlyLastDayRecurrence(
+                    date,
+                    task.recurrence_interval || 1
+                )
             );
 
         default:
