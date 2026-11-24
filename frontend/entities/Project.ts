@@ -74,6 +74,7 @@ export interface Project {
     source_path?: string | null;
     handoff_state?: ProjectHandoffState | null;
     area?: Area;
+    Area?: Area | null;
     area_id?: number | null;
     area_uid?: string | null;
     goal_id?: number | null;
