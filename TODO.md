@@ -6,17 +6,14 @@ Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork
 Branche: `main` | Arbre: modifications non commitées
 Tests: Android `:tasks` vert, backend todo-md + upgrade verts (2026-11-26)
 Bloqueur: aucun
-Prochaine action: Renommer les variables `TUDUDI_*` en `CADENCE_*` sur Unraid
+Prochaine action: Retirer `backend/config/env-compat.js` à la prochaine version (prod déjà en `CADENCE_*`)
 
 ## Now
 
 
 ## Next
 
-- [ ] Renommer toutes les variables `TUDUDI_*` du conteneur Unraid en `CADENCE_*` (dont `CADENCE_PLUGINS_DIR`) avant la prochaine version : le repli `env-compat.js` disparaît ensuite #infra
-  Agent : Unraid par ssh.
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
-- [ ] Configurer le connecteur MCP pour claude.ai sur Unraid et Cloudflare (`docs/38-remote-mcp.md`) #humain #infra #secu
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra
 - [ ] Ouvrir les issues amont et envoyer les PR préparées (`docs/fork/upstream-prs/`) #humain
