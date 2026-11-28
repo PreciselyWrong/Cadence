@@ -425,12 +425,13 @@ fun QuickAddSheet(
                 keyboard?.show()
             }
         }
+        val canAdd = parsed.title.isNotEmpty() && !saving
+        // Les options défilent, la rangée « Ajouter » reste épinglée au-dessus du clavier.
         Column(
             Modifier
                 .fillMaxWidth()
                 .animateContentSize()
                 .imePadding()
-                .verticalScroll(rememberScrollState())
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -441,145 +442,76 @@ fun QuickAddSheet(
                 },
             verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
-            if (shownTargets.size > 1) {
-                if (full) {
-                    SegmentedTabs(
-                        labels = shownTargets.map { stringResource(it.label) },
-                        selected = shownTargets.indexOf(target),
-                        onSelect = {
-                            target = shownTargets[it]
-                            targetChosen = true
-                        },
-                    )
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                        shownTargets.forEach { shown ->
-                            ChoiceChip(stringResource(shown.label), selected = shown == target) {
-                                target = shown
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
+            ) {
+                if (shownTargets.size > 1) {
+                    if (full) {
+                        SegmentedTabs(
+                            labels = shownTargets.map { stringResource(it.label) },
+                            selected = shownTargets.indexOf(target),
+                            onSelect = {
+                                target = shownTargets[it]
                                 targetChosen = true
+                            },
+                        )
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                            shownTargets.forEach { shown ->
+                                ChoiceChip(stringResource(shown.label), selected = shown == target) {
+                                    target = shown
+                                    targetChosen = true
+                                }
                             }
                         }
                     }
                 }
-            }
-            CaptureBox(
-                value = field,
-                onValueChange = {
-                    field = it
-                    if (dismissedSuggestionAt != null) dismissedSuggestionAt = null
-                },
-                parsed = parsed,
-                chips = chips,
-                saving = saving,
-                focus = focus,
-                onDone = ::save,
-                onEscape = {
-                    val open = suggestions.isNotEmpty() && token != null
-                    if (token != null && open) dismissedSuggestionAt = token.start
-                    open
-                },
-                placeholder = stringResource(
-                    when (target) {
-                        CaptureTarget.INBOX -> R.string.tasks_inbox_capture_hint
-                        CaptureTarget.TASK -> R.string.tasks_capture_placeholder
-                        CaptureTarget.NOTE -> R.string.tasks_capture_note_placeholder
+                CaptureBox(
+                    value = field,
+                    onValueChange = {
+                        field = it
+                        if (dismissedSuggestionAt != null) dismissedSuggestionAt = null
                     },
-                ),
-            )
-            if (suggestions.isNotEmpty() && token != null) {
-                SuggestionList(
-                    suggestions = suggestions,
-                    onPick = { picked ->
-                        picked.createTag?.let(viewModel::createTag)
-                        val edit = QuickAddSuggestions.insert(text, token, picked.token)
-                        field = TextFieldValue(edit.text, TextRange(edit.cursor))
+                    parsed = parsed,
+                    chips = chips,
+                    saving = saving,
+                    focus = focus,
+                    onDone = ::save,
+                    onEscape = {
+                        val open = suggestions.isNotEmpty() && token != null
+                        if (token != null && open) dismissedSuggestionAt = token.start
+                        open
                     },
-                )
-            }
-            if (full) {
-                DateShortcuts(
-                    today = today,
-                    date = date,
-                    onPick = { picked -> dateOverride = picked to time },
-                    onMore = { pickingDate = true },
-                )
-                MoreOptions(
-                    priority = priority,
-                    onPriority = { picked ->
-                        priorityOverride = picked
-                        if (picked == null) ignore(TokenKind.PRIORITY)
-                    },
-                    projects = projects,
-                    projectUid = projectUid,
-                    onProject = { picked ->
-                        projectOverride = picked
-                        if (picked == null) {
-                            carriedProject = null
-                            series = series.projectRemoved(System.currentTimeMillis())
-                            ignore(TokenKind.PROJECT)
-                        }
-                    },
-                    tags = tags,
-                    tagUids = tagUids,
-                    onTag = { uid ->
-                        if (uid in tagUids) {
-                            tagOverrides = tagOverrides - uid
-                            ignore(TokenKind.TAG, uid = uid)
-                        } else {
-                            tagOverrides = tagOverrides + uid
-                        }
-                    },
-                )
-            }
-            saveError?.let { ErrorText(it) }
-            if (series.added > 0 && isTask) {
-                val projectName = projects.firstOrNull { it.uid == series.projectUid }?.name
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (projectName != null) {
-                            pluralStringResource(R.plurals.tasks_capture_series_project, series.added, series.added, projectName)
-                        } else {
-                            pluralStringResource(R.plurals.tasks_capture_series, series.added, series.added)
+                    placeholder = stringResource(
+                        when (target) {
+                            CaptureTarget.INBOX -> R.string.tasks_inbox_capture_hint
+                            CaptureTarget.TASK -> R.string.tasks_capture_placeholder
+                            CaptureTarget.NOTE -> R.string.tasks_capture_note_placeholder
                         },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = cadence.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    ),
+                )
+                if (suggestions.isNotEmpty() && token != null) {
+                    SuggestionList(
+                        suggestions = suggestions,
+                        onPick = { picked ->
+                            picked.createTag?.let(viewModel::createTag)
+                            val edit = QuickAddSuggestions.insert(text, token, picked.token)
+                            field = TextFieldValue(edit.text, TextRange(edit.cursor))
+                        },
                     )
-                    if (lastCreatedUid != null) {
-                        if (lastInToPlace && onShowToPlace != null) {
-                            TertiaryAction(label = stringResource(R.string.tasks_capture_see_to_place)) {
-                                onDismiss()
-                                onShowToPlace()
-                            }
-                        }
-                        TertiaryAction(label = stringResource(R.string.tasks_capture_undo_last)) { undoLast() }
-                    }
-                    TertiaryAction(label = stringResource(R.string.tasks_capture_done)) { onDismiss() }
                 }
-            }
-            val canAdd = parsed.title.isNotEmpty() && !saving
-            if (full) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TertiaryAction(label = stringResource(R.string.tasks_capture_less)) { moreOptions = false }
-                    Spacer(Modifier.weight(1f))
-                    PrimaryAction(label = stringResource(R.string.tasks_add), enabled = canAdd) { save() }
-                }
-            } else {
-                QuickAddMenus(
-                    isTask = isTask,
-                    trailing = { CompactAddButton(label = stringResource(R.string.tasks_add), enabled = canAdd) { save() } },
-                        menu = openMenu,
-                        onMenu = { openMenu = it },
+                if (full) {
+                    DateShortcuts(
                         today = today,
                         date = date,
-                        onDate = { picked -> dateOverride = picked to time },
-                        onClearDate = {
-                            dateOverride = null
-                            ignore(TokenKind.DATE, TokenKind.TIME)
-                        },
-                        onPickDate = { pickingDate = true },
+                        onPick = { picked -> dateOverride = picked to time },
+                        onMore = { pickingDate = true },
+                    )
+                    MoreOptions(
                         priority = priority,
                         onPriority = { picked ->
                             priorityOverride = picked
@@ -597,7 +529,6 @@ fun QuickAddSheet(
                         },
                         tags = tags,
                         tagUids = tagUids,
-                        tagColors = tagColors,
                         onTag = { uid ->
                             if (uid in tagUids) {
                                 tagOverrides = tagOverrides - uid
@@ -606,8 +537,86 @@ fun QuickAddSheet(
                                 tagOverrides = tagOverrides + uid
                             }
                         },
-                    onExpand = { moreOptions = true },
-                )
+                    )
+                }
+                saveError?.let { ErrorText(it) }
+                if (series.added > 0 && isTask) {
+                    val projectName = projects.firstOrNull { it.uid == series.projectUid }?.name
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (projectName != null) {
+                                pluralStringResource(R.plurals.tasks_capture_series_project, series.added, series.added, projectName)
+                            } else {
+                                pluralStringResource(R.plurals.tasks_capture_series, series.added, series.added)
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = cadence.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (lastCreatedUid != null) {
+                            if (lastInToPlace && onShowToPlace != null) {
+                                TertiaryAction(label = stringResource(R.string.tasks_capture_see_to_place)) {
+                                    onDismiss()
+                                    onShowToPlace()
+                                }
+                            }
+                            TertiaryAction(label = stringResource(R.string.tasks_capture_undo_last)) { undoLast() }
+                        }
+                        TertiaryAction(label = stringResource(R.string.tasks_capture_done)) { onDismiss() }
+                    }
+                }
+                if (!full) {
+                    QuickAddMenus(
+                        isTask = isTask,
+                        trailing = { CompactAddButton(label = stringResource(R.string.tasks_add), enabled = canAdd) { save() } },
+                            menu = openMenu,
+                            onMenu = { openMenu = it },
+                            today = today,
+                            date = date,
+                            onDate = { picked -> dateOverride = picked to time },
+                            onClearDate = {
+                                dateOverride = null
+                                ignore(TokenKind.DATE, TokenKind.TIME)
+                            },
+                            onPickDate = { pickingDate = true },
+                            priority = priority,
+                            onPriority = { picked ->
+                                priorityOverride = picked
+                                if (picked == null) ignore(TokenKind.PRIORITY)
+                            },
+                            projects = projects,
+                            projectUid = projectUid,
+                            onProject = { picked ->
+                                projectOverride = picked
+                                if (picked == null) {
+                                    carriedProject = null
+                                    series = series.projectRemoved(System.currentTimeMillis())
+                                    ignore(TokenKind.PROJECT)
+                                }
+                            },
+                            tags = tags,
+                            tagUids = tagUids,
+                            tagColors = tagColors,
+                            onTag = { uid ->
+                                if (uid in tagUids) {
+                                    tagOverrides = tagOverrides - uid
+                                    ignore(TokenKind.TAG, uid = uid)
+                                } else {
+                                    tagOverrides = tagOverrides + uid
+                                }
+                            },
+                        onExpand = { moreOptions = true },
+                    )
+                }
+            }
+            if (full) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TertiaryAction(label = stringResource(R.string.tasks_capture_less)) { moreOptions = false }
+                    Spacer(Modifier.weight(1f))
+                    PrimaryAction(label = stringResource(R.string.tasks_add), enabled = canAdd) { save() }
+                }
             }
         }
     }

@@ -89,6 +89,21 @@ class HabitInsightsTest {
     }
 
     @Test
+    fun `best day of a binary habit reports the share of days done`() {
+        // Fait tous les lundis, et un mardi sur deux : les moyennes valent moins d'une unité.
+        val window = days()
+        val entries = window.map { it.date }.filter {
+            it.dayOfWeek == DayOfWeek.MONDAY || (it.dayOfWeek == DayOfWeek.TUESDAY && it.dayOfMonth % 2 == 0)
+        }.map { entry(it, LocalTime.of(8, 0), 1) }
+
+        val best = HabitInsightsCalculator.of(entries, today, window).bestDay!!
+
+        assertEquals(DayOfWeek.MONDAY, best.day)
+        assertEquals(1.0, best.activeShare, 1e-9)
+        assertTrue(best.overallActiveShare in 0.15..0.25)
+    }
+
+    @Test
     fun `no best day when every day looks alike`() {
         val entries = generateSequence(today.minusDays(83)) { it.plusDays(1) }
             .takeWhile { it <= today }

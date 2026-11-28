@@ -16,8 +16,7 @@ Prochaine action: Vérifier galerie et arborescence sur le téléphone ; lancer 
 
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
 - [ ] Vérifier l'APK Android : galerie et arborescence (le reste vérifié par adb le 2026-11-26 : fiche, widget, ajout rapide, Listes, case de fiche, Régularité, synchro hors ligne et conflits, partage, rappels) #humain
-- [ ] Android : « Meilleur jour » des statistiques d'habitude affiche « 0 en moyenne, contre 0 » pour une habitude binaire (Bilan › Huile/Crème) #code
-- [ ] Android : en ajout rapide avec « Plus d'options », le bouton « Ajouter » passe sous le clavier (la touche ✓ ajoute) #ux
+- [ ] Vérifier sur le téléphone : « Meilleur jour » d'une habitude binaire en % de jours faits, et bouton « Ajouter » épinglé au-dessus du clavier en ajout rapide « Plus d'options » (corrigés le 2026-11-28, non installés : téléphone absent d'ADB) #humain
 - [ ] Vérifier la refonte UI sur téléphone et web (détail, ajout rapide, Agenda, Bilan, Ctrl+K) #ux
   Agent : émulateur + navigateur.
   - Inclut : Vérifier les retours UX sur téléphone, liens, panneau KDE et add-on Firefox #humain #ux

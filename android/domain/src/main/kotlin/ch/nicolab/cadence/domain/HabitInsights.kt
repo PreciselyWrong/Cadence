@@ -34,10 +34,16 @@ data class InsightDay(
     val dailyGoal: Boolean,
 )
 
+/**
+ * `activeShare` et `overallActiveShare` sont les parts de jours où l'habitude a été faite :
+ * c'est ce qui se lit pour une habitude binaire, dont la moyenne tombe sous une unité.
+ */
 data class BestDayInsight(
     val day: DayOfWeek,
     val averageMinor: Long,
     val overallAverageMinor: Long,
+    val activeShare: Double,
+    val overallActiveShare: Double,
 )
 
 data class BestSlotInsight(
@@ -114,7 +120,10 @@ object HabitInsightsCalculator {
         if (overall <= 0.0) return null
         val (day, average) = averages.maxBy { it.value }
         if (average < overall * BEST_DAY_RATIO) return null
-        return BestDayInsight(day, average.toLong(), overall.toLong())
+        val activeDates = entries.filter { it.valueMinor > 0 }.map(HabitEntry::localDate).toSet()
+        val activeShare = activeDates.count { it.dayOfWeek == day }.toDouble() / daysByWeekday.getValue(day).size
+        val overallActiveShare = activeDates.size.toDouble() / considered.size
+        return BestDayInsight(day, average.toLong(), overall.toLong(), activeShare, overallActiveShare)
     }
 
     private fun bestSlot(entries: List<HabitEntry>): BestSlotInsight? {

@@ -46,11 +46,19 @@ fun HabitInsightsPanel(
             InsightLine(
                 stringResource(R.string.insights_best_day),
                 stringResource(HabitLabels.day(bestDay.day)),
-                stringResource(
-                    R.string.insights_best_day_detail,
-                    HabitFormatter.formatValue(bestDay.averageMinor, goal.goalType, goal.unit),
-                    HabitFormatter.formatValue(bestDay.overallAverageMinor, goal.goalType, goal.unit),
-                ),
+                if (goal.goalType == GoalType.BINARY) {
+                    stringResource(
+                        R.string.insights_best_day_binary_detail,
+                        (bestDay.activeShare * 100).roundToInt(),
+                        (bestDay.overallActiveShare * 100).roundToInt(),
+                    )
+                } else {
+                    stringResource(
+                        R.string.insights_best_day_detail,
+                        HabitFormatter.formatValue(bestDay.averageMinor, goal.goalType, goal.unit),
+                        HabitFormatter.formatValue(bestDay.overallAverageMinor, goal.goalType, goal.unit),
+                    )
+                },
             )
         } else {
             InsightAbsentLine(
