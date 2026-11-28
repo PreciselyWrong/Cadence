@@ -29,7 +29,10 @@
     </plurals>
     <string name="health_connect_no_duration_habit">Aucune habitude en durée ou en oui/non.</string>
     <string name="health_connect_rule_none">Aucune activité associée</string>
-    <string name="health_connect_rule_types_count">%1$d types d’activité</string>
+    <plurals name="health_connect_rule_types_count">
+        <item quantity="one">%1$d type d’activité</item>
+        <item quantity="other">%1$d types d’activité</item>
+    </plurals>
     <string name="health_connect_rule_edit">Configurer</string>
     <string name="health_connect_rule_enabled">Importer ces séances</string>
     <string name="health_connect_rule_types">Types d’activité</string>

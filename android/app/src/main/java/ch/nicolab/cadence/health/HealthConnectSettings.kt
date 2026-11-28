@@ -2,6 +2,7 @@ package ch.nicolab.cadence.health
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -198,7 +199,7 @@ private fun RuleRow(name: String, typeCount: Int?, edit: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.titleMedium, color = cadence.onSurface)
             Text(
-                typeCount?.let { stringResource(R.string.health_connect_rule_types_count, it) }
+                typeCount?.let { pluralStringResource(R.plurals.health_connect_rule_types_count, it, it) }
                     ?: stringResource(R.string.health_connect_rule_none),
                 style = MaterialTheme.typography.bodySmall,
                 color = cadence.onSurfaceVariant,
@@ -212,7 +213,7 @@ private data class RuleChoice(val types: Set<Int>, val source: String?, val enab
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HealthConnectRuleEditor(
+private fun ColumnScope.HealthConnectRuleEditor(
     key: String,
     existing: RuleChoice?,
     sources: List<HealthConnectSourceOption>,
@@ -231,8 +232,9 @@ private fun HealthConnectRuleEditor(
         } else sources
     }
 
+    // Les types défilent, les boutons restent visibles sous la liste.
     Column(
-        Modifier.fillMaxWidth().heightIn(max = Size.sheetContent).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = Size.sheetContent).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         ToggleRow(stringResource(R.string.health_connect_rule_enabled), enabled) { enabled = it }
