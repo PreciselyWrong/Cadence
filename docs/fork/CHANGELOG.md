@@ -4,6 +4,10 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.11.28.4
+
+- Publication d'Android 1.50.1 (corrections de l'écran Health Connect). Aucun changement du serveur ni du web.
+
 ## 2026.11.28.3
 
 - **Wiki** : pages Habitudes à jour pour Android 1.50.0 (Health Connect pour les habitudes oui/non et les tâches, statistiques depuis la fiche d'une habitude). Aucun changement du serveur ni du web.

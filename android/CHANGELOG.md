@@ -1,3 +1,7 @@
+## [1.50.1] : 28 novembre 2026
+
+- Health Connect : le bouton « Enregistrer l'association » reste visible sous la liste des types d'activité, les applications sources s'affichent par leur nom quand Android le permet, et « 1 type d'activité » au singulier.
+
 ## [1.50.0] : 28 novembre 2026
 
 - Health Connect coche aussi les habitudes oui/non (une séance d'un type choisi coche le jour) et les tâches : une étiquette reliée à des types de séance coche les tâches ouvertes de cette étiquette dues le jour de la séance, une fois par jour.
