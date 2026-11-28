@@ -6,7 +6,7 @@ Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork
 Branche: `main` | Arbre: modifications non commitées
 Tests: Android `:tasks` vert, backend todo-md + upgrade verts (2026-11-26)
 Bloqueur: aucun
-Prochaine action: Vérifier galerie et arborescence sur le téléphone ; lancer « Actualiser les TODO.md » pour remplir l'ordre du tableau ; mesurer le premier « Discuter avec l'IA »
+Prochaine action: Renommer les variables `TUDUDI_*` en `CADENCE_*` sur Unraid
 
 ## Now
 
@@ -17,20 +17,10 @@ Prochaine action: Vérifier galerie et arborescence sur le téléphone ; lancer 
 - [ ] Renommer toutes les variables `TUDUDI_*` du conteneur Unraid en `CADENCE_*` (dont `CADENCE_PLUGINS_DIR`) avant la prochaine version : le repli `env-compat.js` disparaît ensuite #infra
   Agent : Unraid par ssh.
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
-- [ ] Vérifier l'APK Android sur le téléphone : galerie, arborescence, tableau des sous-projets (projet Dev › Tableau, « Actualiser les TODO.md ») #humain
-- [ ] Vérifier sur navigateur et téléphone : détail de tâche, ajout rapide, Agenda, Bilan, Ctrl+K, tableau des sous-projets allégé de la page Dev (deux vues, État actuel court, bannière repliée) #ux
-  Agent : émulateur + navigateur.
 - [ ] Configurer le connecteur MCP pour claude.ai sur Unraid et Cloudflare (`docs/38-remote-mcp.md`) #humain #infra #secu
-- [ ] Synchro Google : surveiller 3 jours depuis le 2026-11-28 (connexion faite, reconnexion hebdo corrigée) #humain #infra
-- [ ] Évaluer la revue (`docs/34-review.md`) sur 2 semaines d'usage réel #humain
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
-  - Inclut : Installer le nouveau RPM et tester un vrai clic sur « Terminé » #humain
-  - Inclut : Tester le mode hors ligne du client Linux contre le serveur #humain
-  - Inclut : Vérifier le panneau KDE et l'add-on Firefox #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra
 - [ ] Ouvrir les issues amont et envoyer les PR préparées (`docs/fork/upstream-prs/`) #humain
-- [ ] Vérifier la remise de tâche depuis Proches sur Android (`docs/42-proches-handoff.md`)
-  Agent : Pixel par adb, quand il est libre.
 - [ ] Redéployer l'outil Gmail (`--archive-token-file`) et configurer l'agent Hermes mail #infra
   Agent : Unraid par ssh.
 - [ ] Fusionner l'amont (`chrisvel/tududi`) : dernière le 2026-11-13, à refaire environ chaque semaine #infra
