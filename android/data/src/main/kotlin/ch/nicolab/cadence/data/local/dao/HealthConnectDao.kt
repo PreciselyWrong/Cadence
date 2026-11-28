@@ -6,6 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import ch.nicolab.cadence.data.local.entities.HealthConnectImportEntity
 import ch.nicolab.cadence.data.local.entities.HealthConnectRuleEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskCompletionEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskRuleEntity
 
 @Dao
 interface HealthConnectDao {
@@ -29,6 +31,21 @@ interface HealthConnectDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveImport(imported: HealthConnectImportEntity)
+
+    @Query("SELECT * FROM health_connect_task_rules ORDER BY tagUid")
+    suspend fun getTaskRules(): List<HealthConnectTaskRuleEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveTaskRule(rule: HealthConnectTaskRuleEntity)
+
+    @Query("DELETE FROM health_connect_task_rules WHERE tagUid = :tagUid")
+    suspend fun deleteTaskRule(tagUid: String)
+
+    @Query("SELECT * FROM health_connect_task_completions")
+    suspend fun getTaskCompletions(): List<HealthConnectTaskCompletionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTaskCompletion(completion: HealthConnectTaskCompletionEntity)
 
     @Query("UPDATE health_connect_imports SET state = :state WHERE entryId = :entryId")
     suspend fun updateImportState(entryId: String, state: String)

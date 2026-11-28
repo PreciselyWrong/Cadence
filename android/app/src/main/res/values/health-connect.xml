@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_connect_title">Health Connect</string>
-    <string name="health_connect_summary">Importe localement la durée de tes séances dans les habitudes choisies.</string>
+    <string name="health_connect_summary">Importe localement tes séances dans les habitudes choisies et coche les tâches associées.</string>
     <string name="health_connect_unavailable">Health Connect n’est pas disponible sur cet appareil.</string>
     <string name="health_connect_update_required">Health Connect doit être mis à jour avant la connexion.</string>
     <string name="health_connect_permission_needed">La connexion est facultative. Cadence demandera seulement l’accès en lecture aux séances.</string>
@@ -19,8 +19,15 @@
     <string name="health_connect_sync_result_many">%1$d séances ajoutées</string>
     <string name="health_connect_sync_failed">La synchronisation a échoué. Les données déjà enregistrées restent intactes.</string>
     <string name="health_connect_rules_title">Activités associées</string>
-    <string name="health_connect_rules_subtitle">Choisis les séances qui alimentent chaque habitude de durée.</string>
-    <string name="health_connect_no_duration_habit">Crée d’abord une habitude mesurée en durée.</string>
+    <string name="health_connect_rules_subtitle">Choisis les séances qui alimentent une habitude ou cochent des tâches.</string>
+    <string name="health_connect_rules_habits">Habitudes</string>
+    <string name="health_connect_rules_tasks">Tâches par étiquette</string>
+    <string name="health_connect_rules_tasks_hint">Une séance coche les tâches ouvertes de l’étiquette dues ce jour-là.</string>
+    <plurals name="health_connect_sync_tasks">
+        <item quantity="one">%1$d tâche cochée</item>
+        <item quantity="other">%1$d tâches cochées</item>
+    </plurals>
+    <string name="health_connect_no_duration_habit">Aucune habitude en durée ou en oui/non.</string>
     <string name="health_connect_rule_none">Aucune activité associée</string>
     <string name="health_connect_rule_types_count">%1$d types d’activité</string>
     <string name="health_connect_rule_edit">Configurer</string>
@@ -38,7 +45,7 @@
     <string name="health_connect_entry_ignore">Ignorer cette séance</string>
 
     <string name="health_connect_privacy_title">Utilisation de Health Connect</string>
-    <string name="health_connect_privacy_body">Cadence lit uniquement le type, la date, la durée et l’application source des séances que tu autorises. Ces informations restent sur cet appareil, ne sont pas transmises et ne sont pas incluses dans les sauvegardes. Tu peux suspendre la synchronisation ou retirer l’accès à tout moment.</string>
+    <string name="health_connect_privacy_body">Cadence lit uniquement le type, la date, la durée et l’application source des séances que tu autorises. Ces informations restent sur cet appareil (seules les saisies d’habitude et les tâches cochées se synchronisent), ne sont pas transmises et ne sont pas incluses dans les sauvegardes. Tu peux suspendre la synchronisation ou retirer l’accès à tout moment.</string>
     <string name="health_connect_privacy_close">Fermer</string>
 
     <string name="exercise_walking">Marche</string>

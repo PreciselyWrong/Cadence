@@ -111,7 +111,11 @@ Each habit can have several reminders (a time, days of the week, and the **Only 
 
 - **Timer**: a duration habit can offer a stopwatch. It keeps the completed segments and the resume time; a pause freezes the counter, and a phone restart recovers the exact value.
 - **Learned questions**: for a habit with regular entries, the app can ask the next day "did you do it?" on the day of the week when you usually log (threshold of 50% of the last 12 weeks, at least 4 observed weeks). A "No" writes no entry; a retroactive "Yes" triggers no reminder and never replaces an entry already made.
-- **Health Connect**: an optional local source for duration habits: Cadence reads sessions from the last 30 days according to a rule (activity types and source app) and imports them **only once each**. No health data is exported.
+- **Health Connect**: an optional local source. In **Settings › Health Connect › Associer les activités** (Link activities), a rule (activity types and source app) links sessions from the last 30 days to:
+  - a **duration habit**: each session adds its duration, **only once each**;
+  - a **yes/no habit**: a matching session checks the habit for that day, unless it is already checked;
+  - a **tag** (**Tâches par étiquette**, Tasks by tag): an open task with that tag, due on the day of a matching session, is checked as if by hand, once per day. A task you reopen stays open.
+  No health data is exported: only the resulting habit entries and checked tasks sync.
 
 ## Offline and devices
 

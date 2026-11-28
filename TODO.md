@@ -23,10 +23,7 @@ Prochaine action: Retirer `backend/config/env-compat.js` à la prochaine version
 
 ## Ideas
 
-- Health Connect : cocher aussi des tâches (et d'autres habitudes que la durée) à partir des données de santé (préciser quelle donnée coche quoi)
 - Parité amont web seulement : quitter un partage, choisir le repreneur des tâches
-- Fixtures dorées des habitudes (abstinence, alcool, aperçus, questions apprises, semaine)
-- « Cocher une fois passé » par agenda sur Android
 - Limite de projets actifs (compteur seulement)
 
 ## Done

@@ -93,6 +93,7 @@ import ch.nicolab.cadence.habits.RoutineStrip
 import ch.nicolab.cadence.habits.habitTint
 import ch.nicolab.cadence.health.HealthConnectGateway
 import ch.nicolab.cadence.health.HealthConnectRulesSheet
+import ch.nicolab.cadence.tasks.TasksGraph
 import ch.nicolab.cadence.settings.SettingsDeps
 import ch.nicolab.cadence.settings.CALENDARS_SETTINGS_PAGE
 import ch.nicolab.cadence.settings.SettingsScreen
@@ -700,13 +701,19 @@ internal fun CadenceAppScreen(
             initialDirection = if (creatingTracker) GoalDirection.TRACK_ONLY else GoalDirection.AT_LEAST, save = save)
     }
     if (healthConnectRulesOpen) {
+        val context = LocalContext.current
+        val healthConnectTags by remember { TasksGraph.repository(context).observeTags() }.collectAsStateWithLifecycle(initialValue = emptyList())
         HealthConnectRulesSheet(
-            habits = habits.filter { it.stored.active && !it.stored.archived && it.stored.goal.goalType == GoalType.DURATION },
+            habits = habits.filter { it.stored.active && !it.stored.archived && it.stored.goal.goalType in HEALTH_CONNECT_GOAL_TYPES },
             rules = healthConnectState.rules,
+            tags = healthConnectTags,
+            taskRules = healthConnectState.taskRules,
             sources = healthConnectState.sources,
             dismiss = { healthConnectRulesOpen = false },
             save = { viewModel.saveHealthConnectRule(it) },
             delete = { viewModel.deleteHealthConnectRule(it) },
+            saveTaskRule = { viewModel.saveHealthConnectTaskRule(it) },
+            deleteTaskRule = { viewModel.deleteHealthConnectTaskRule(it) },
         )
     }
     deleting?.let { habit -> DeleteDialog({ deleting = null }) { viewModel.deleteHabit(habit.id); deleting = null } }

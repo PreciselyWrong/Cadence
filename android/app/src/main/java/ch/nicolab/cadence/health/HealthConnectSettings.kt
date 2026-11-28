@@ -22,6 +22,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import ch.nicolab.cadence.tasks.model.TagItem
+import ch.nicolab.cadence.domain.HealthConnectTaskRule
 import ch.nicolab.cadence.HabitCardState
 import ch.nicolab.cadence.HealthConnectSourceOption
 import ch.nicolab.cadence.HealthConnectUiState
@@ -68,11 +71,14 @@ fun HealthConnectSettingsPanel(
             }
             state.lastImportedCount != null && state.permissionGranted -> {
                 Spacer(Modifier.height(Space.sm))
-                val resultText = when (state.lastImportedCount) {
+                val imported = when (state.lastImportedCount) {
                     0 -> stringResource(R.string.health_connect_sync_result_zero)
                     1 -> stringResource(R.string.health_connect_sync_result_one)
                     else -> stringResource(R.string.health_connect_sync_result_many, state.lastImportedCount)
                 }
+                val resultText = if (state.lastCompletedTaskCount > 0) {
+                    imported + " · " + pluralStringResource(R.plurals.health_connect_sync_tasks, state.lastCompletedTaskCount, state.lastCompletedTaskCount)
+                } else imported
                 Text(
                     resultText,
                     style = MaterialTheme.typography.bodySmall,
@@ -113,72 +119,113 @@ fun HealthConnectSettingsPanel(
 fun HealthConnectRulesSheet(
     habits: List<HabitCardState>,
     rules: List<HealthConnectRule>,
+    tags: List<TagItem>,
+    taskRules: List<HealthConnectTaskRule>,
     sources: List<HealthConnectSourceOption>,
     dismiss: () -> Unit,
     save: (HealthConnectRule) -> Unit,
     delete: (String) -> Unit,
+    saveTaskRule: (HealthConnectTaskRule) -> Unit,
+    deleteTaskRule: (String) -> Unit,
 ) {
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val habit = habits.firstOrNull { it.stored.id == selectedId }
-    val existing = rules.firstOrNull { it.habitId == selectedId }
+    var selectedHabitId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTagUid by rememberSaveable { mutableStateOf<String?>(null) }
+    val habit = habits.firstOrNull { it.stored.id == selectedHabitId }
+    val tag = tags.firstOrNull { it.uid == selectedTagUid }
+    val back = { selectedHabitId = null; selectedTagUid = null }
     CadenceSheet(
-        title = habit?.stored?.name ?: stringResource(R.string.health_connect_rules_title),
+        title = habit?.stored?.name ?: tag?.let { "#${it.name}" } ?: stringResource(R.string.health_connect_rules_title),
         subtitle = stringResource(R.string.health_connect_rules_subtitle),
         dismiss = dismiss,
     ) {
-        if (habit == null) {
-            Column(
+        when {
+            habit != null -> {
+                val existing = rules.firstOrNull { it.habitId == habit.stored.id }
+                HealthConnectRuleEditor(
+                    key = habit.stored.id,
+                    existing = existing?.let { RuleChoice(it.exerciseTypes, it.dataOriginPackage, it.enabled) },
+                    sources = sources,
+                    back = back,
+                    save = { choice -> save(HealthConnectRule(habit.stored.id, choice.types, choice.source, choice.enabled)); back() },
+                    delete = existing?.let { { delete(it.habitId); back() } },
+                )
+            }
+            tag != null -> {
+                val existing = taskRules.firstOrNull { it.tagUid == tag.uid }
+                HealthConnectRuleEditor(
+                    key = tag.uid,
+                    existing = existing?.let { RuleChoice(it.exerciseTypes, it.dataOriginPackage, it.enabled) },
+                    sources = sources,
+                    back = back,
+                    save = { choice -> saveTaskRule(HealthConnectTaskRule(tag.uid, choice.types, choice.source, choice.enabled)); back() },
+                    delete = existing?.let { { deleteTaskRule(it.tagUid); back() } },
+                )
+            }
+            else -> Column(
                 Modifier.fillMaxWidth().heightIn(max = Size.sheetContent).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Space.md),
             ) {
+                Text(stringResource(R.string.health_connect_rules_habits), style = MaterialTheme.typography.labelLarge, color = cadence.onSurfaceVariant)
                 if (habits.isEmpty()) {
                     Text(stringResource(R.string.health_connect_no_duration_habit), color = cadence.onSurfaceVariant)
                 }
                 habits.forEach { item ->
-                    val rule = rules.firstOrNull { it.habitId == item.stored.id }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.md)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(item.stored.name, style = MaterialTheme.typography.titleMedium, color = cadence.onSurface)
-                            Text(
-                                rule?.let { stringResource(R.string.health_connect_rule_types_count, it.exerciseTypes.size) }
-                                    ?: stringResource(R.string.health_connect_rule_none),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cadence.onSurfaceVariant,
-                            )
-                        }
-                        SecondaryAction(stringResource(R.string.health_connect_rule_edit)) { selectedId = item.stored.id }
+                    RuleRow(item.stored.name, rules.firstOrNull { it.habitId == item.stored.id }?.exerciseTypes?.size) {
+                        selectedHabitId = item.stored.id
+                    }
+                }
+                Spacer(Modifier.height(Space.sm))
+                Text(stringResource(R.string.health_connect_rules_tasks), style = MaterialTheme.typography.labelLarge, color = cadence.onSurfaceVariant)
+                Text(stringResource(R.string.health_connect_rules_tasks_hint), style = MaterialTheme.typography.bodySmall, color = cadence.onSurfaceVariant)
+                val ruled = taskRules.mapNotNull { rule -> tags.firstOrNull { it.uid == rule.tagUid }?.let { it to rule } }
+                ruled.forEach { (item, rule) ->
+                    RuleRow("#${item.name}", rule.exerciseTypes.size) { selectedTagUid = item.uid }
+                }
+                val others = tags.filter { item -> taskRules.none { it.tagUid == item.uid } }.sortedBy { it.name.lowercase() }
+                if (others.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        others.forEach { item -> ChoiceChip("#${item.name}", false) { selectedTagUid = item.uid } }
                     }
                 }
             }
-        } else {
-            HealthConnectRuleEditor(
-                habitId = habit.stored.id,
-                existing = existing,
-                sources = sources,
-                back = { selectedId = null },
-                save = { save(it); selectedId = null },
-                delete = existing?.let { { delete(it.habitId); selectedId = null } },
-            )
         }
     }
 }
 
+@Composable
+private fun RuleRow(name: String, typeCount: Int?, edit: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, color = cadence.onSurface)
+            Text(
+                typeCount?.let { stringResource(R.string.health_connect_rule_types_count, it) }
+                    ?: stringResource(R.string.health_connect_rule_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = cadence.onSurfaceVariant,
+            )
+        }
+        SecondaryAction(stringResource(R.string.health_connect_rule_edit), onClick = edit)
+    }
+}
+
+private data class RuleChoice(val types: Set<Int>, val source: String?, val enabled: Boolean)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HealthConnectRuleEditor(
-    habitId: String,
-    existing: HealthConnectRule?,
+    key: String,
+    existing: RuleChoice?,
     sources: List<HealthConnectSourceOption>,
     back: () -> Unit,
-    save: (HealthConnectRule) -> Unit,
+    save: (RuleChoice) -> Unit,
     delete: (() -> Unit)?,
 ) {
-    var enabled by remember(habitId, existing) { mutableStateOf(existing?.enabled ?: true) }
-    var selectedTypes by remember(habitId, existing) { mutableStateOf(existing?.exerciseTypes ?: emptySet()) }
-    var source by remember(habitId, existing) { mutableStateOf(existing?.dataOriginPackage) }
-    var attempted by remember(habitId) { mutableStateOf(false) }
+    var enabled by remember(key, existing) { mutableStateOf(existing?.enabled ?: true) }
+    var selectedTypes by remember(key, existing) { mutableStateOf(existing?.types ?: emptySet()) }
+    var source by remember(key, existing) { mutableStateOf(existing?.source) }
+    var attempted by remember(key) { mutableStateOf(false) }
     val sourceChoices = remember(sources, existing) {
-        val currentPackage = existing?.dataOriginPackage
+        val currentPackage = existing?.source
         if (currentPackage != null && sources.none { it.packageName == currentPackage }) {
             sources + HealthConnectSourceOption(currentPackage, currentPackage)
         } else sources
@@ -212,7 +259,7 @@ private fun HealthConnectRuleEditor(
     Spacer(Modifier.height(Space.lg))
     PrimaryAction(stringResource(R.string.health_connect_rule_save), Modifier.fillMaxWidth()) {
         attempted = true
-        if (selectedTypes.isNotEmpty()) save(HealthConnectRule(habitId, selectedTypes, source, enabled))
+        if (selectedTypes.isNotEmpty()) save(RuleChoice(selectedTypes, source, enabled))
     }
     Spacer(Modifier.height(Space.xs))
     delete?.let {

@@ -13,6 +13,8 @@ import ch.nicolab.cadence.data.local.entities.HabitScheduleEntity
 import ch.nicolab.cadence.data.local.entities.HabitTimerEntity
 import ch.nicolab.cadence.data.local.entities.HealthConnectImportEntity
 import ch.nicolab.cadence.data.local.entities.HealthConnectRuleEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskRuleEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskCompletionEntity
 import ch.nicolab.cadence.data.local.entities.LearnedQuestionRecordEntity
 import ch.nicolab.cadence.data.local.entities.LearnedQuestionSettingsEntity
 import ch.nicolab.cadence.domain.LearnedQuestionOutcome
@@ -37,6 +39,9 @@ import ch.nicolab.cadence.domain.HabitEntrySource
 import ch.nicolab.cadence.domain.HealthConnectImportKey
 import ch.nicolab.cadence.domain.HealthConnectImportState
 import ch.nicolab.cadence.domain.HealthConnectRule
+import ch.nicolab.cadence.domain.PlannedTaskCompletion
+import ch.nicolab.cadence.domain.HealthConnectTaskRule
+import ch.nicolab.cadence.domain.HealthConnectEntryValue
 import ch.nicolab.cadence.domain.PlannedHealthConnectEntry
 import ch.nicolab.cadence.domain.HabitGoal
 import ch.nicolab.cadence.domain.HabitGroup
@@ -530,6 +535,40 @@ class CadenceRepository(
         database.healthConnectDao().deleteRule(habitId)
     }
 
+    suspend fun getHealthConnectTaskRules(): List<HealthConnectTaskRule> =
+        database.healthConnectDao().getTaskRules().mapNotNull { entity ->
+            val types = entity.exerciseTypes.split(',').mapNotNull(String::toIntOrNull).toSet()
+            types.takeIf(Set<Int>::isNotEmpty)?.let {
+                HealthConnectTaskRule(entity.tagUid, it, entity.dataOriginPackage, entity.enabled)
+            }
+        }
+
+    suspend fun saveHealthConnectTaskRule(rule: HealthConnectTaskRule) {
+        database.healthConnectDao().saveTaskRule(
+            HealthConnectTaskRuleEntity(
+                tagUid = rule.tagUid,
+                exerciseTypes = rule.exerciseTypes.sorted().joinToString(","),
+                dataOriginPackage = rule.dataOriginPackage,
+                enabled = rule.enabled,
+            ),
+        )
+    }
+
+    suspend fun deleteHealthConnectTaskRule(tagUid: String) {
+        database.healthConnectDao().deleteTaskRule(tagUid)
+    }
+
+    suspend fun getHealthConnectTaskCompletions(): Set<PlannedTaskCompletion> =
+        database.healthConnectDao().getTaskCompletions().mapTo(mutableSetOf()) {
+            PlannedTaskCompletion(it.recordId, it.taskUid, LocalDate.parse(it.day))
+        }
+
+    suspend fun recordHealthConnectTaskCompletion(completion: PlannedTaskCompletion) {
+        database.healthConnectDao().saveTaskCompletion(
+            HealthConnectTaskCompletionEntity(completion.taskUid, completion.day.toString(), completion.recordId),
+        )
+    }
+
     suspend fun getHealthConnectImports(): Set<HealthConnectImportKey> =
         database.healthConnectDao().getImports().mapNotNullTo(mutableSetOf()) { entity ->
             HealthConnectImportState.entries.firstOrNull { it.name == entity.state }?.let {
@@ -543,7 +582,26 @@ class CadenceRepository(
             entries.forEach { planned ->
                 if (database.healthConnectDao().getImport(planned.recordId, planned.habitId) != null) return@forEach
                 val habit = getHabitEffectiveAt(planned.habitId, LocalDate.now(clock)) ?: return@forEach
-                if (!habit.active || habit.archived || habit.goal.goalType != GoalType.DURATION) return@forEach
+                if (!habit.active || habit.archived) return@forEach
+                val loggedThatDay = database.habitEntryDao().getEntriesForHabitBetween(
+                    planned.habitId, planned.localDate.toString(), planned.localDate.toString(),
+                ).isNotEmpty()
+                val value = HealthConnectEntryValue.of(
+                    habit.goal.goalType, habit.goal.targetAt(planned.localDate), planned.valueSeconds, loggedThatDay,
+                )
+                if (value == null) {
+                    // Habitude binaire déjà cochée ce jour-là : la séance est notée pour ne pas être reconsidérée.
+                    database.healthConnectDao().saveImport(
+                        HealthConnectImportEntity(
+                            recordId = planned.recordId,
+                            habitId = planned.habitId,
+                            entryId = planned.entryId,
+                            dataOriginPackage = planned.dataOriginPackage,
+                            state = HealthConnectImportState.IGNORED.name,
+                        ),
+                    )
+                    return@forEach
+                }
                 val source = HabitEntrySource.healthConnect(planned.dataOriginPackage)
                 database.habitEntryDao().insertEntry(
                     HabitEntryEntity(
@@ -552,7 +610,7 @@ class CadenceRepository(
                         occurredAtEpochMs = planned.occurredAt.toEpochMilli(),
                         localDate = planned.localDate.toString(),
                         observedZoneId = planned.observedZoneId.id,
-                        valueMinor = planned.valueSeconds,
+                        valueMinor = value,
                         source = source,
                         sessionId = "health-connect:${planned.recordId}",
                     ),

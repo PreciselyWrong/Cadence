@@ -99,3 +99,66 @@ object HealthConnectImportPlanner {
         "health-connect|$habitId|$recordId".toByteArray(StandardCharsets.UTF_8),
     )}"
 }
+
+/** Valeur d'une séance pour une habitude : la durée, ou une coche par jour pour une habitude binaire. */
+object HealthConnectEntryValue {
+    fun of(goalType: GoalType, targetMinor: Long, seconds: Long, loggedThatDay: Boolean): Long? = when (goalType) {
+        GoalType.DURATION -> seconds
+        GoalType.BINARY -> if (loggedThatDay) null else targetMinor.coerceAtLeast(1)
+        else -> null
+    }
+}
+
+/** Règle locale : une séance de ces types coche les tâches ouvertes de l'étiquette dues ce jour-là. */
+data class HealthConnectTaskRule(
+    val tagUid: String,
+    val exerciseTypes: Set<Int>,
+    val dataOriginPackage: String? = null,
+    val enabled: Boolean = true,
+) {
+    init {
+        require(tagUid.isNotBlank()) { "Tag uid cannot be blank" }
+        require(exerciseTypes.isNotEmpty()) { "At least one exercise type is required" }
+        require(dataOriginPackage == null || dataOriginPackage.isNotBlank()) { "Data origin cannot be blank" }
+    }
+}
+
+/** Tâche ouverte vue par le planificateur, sans dépendance au module des tâches. */
+data class HealthConnectTaskCandidate(
+    val uid: String,
+    val tagUids: Set<String>,
+    val dueDay: LocalDate?,
+)
+
+/** Une séance qui a coché une tâche un jour donné : sert aussi de tombstone, ce jour n'est jamais rejoué. */
+data class PlannedTaskCompletion(
+    val recordId: String,
+    val taskUid: String,
+    val day: LocalDate,
+)
+
+object HealthConnectTaskPlanner {
+    /** Au plus une coche par tâche et par jour : la première séance suffit, une tâche rouverte le reste. */
+    fun plan(
+        rules: List<HealthConnectTaskRule>,
+        sessions: List<HealthConnectSession>,
+        tasks: List<HealthConnectTaskCandidate>,
+        known: Set<PlannedTaskCompletion>,
+    ): List<PlannedTaskCompletion> {
+        val handled = known.mapTo(mutableSetOf()) { it.taskUid to it.day }
+        val active = rules.filter(HealthConnectTaskRule::enabled)
+        val planned = mutableListOf<PlannedTaskCompletion>()
+        sessions.sortedBy(HealthConnectSession::startTime).forEach { session ->
+            val date = session.startTime.atZone(session.observedZoneId).toLocalDate()
+            val tags = active
+                .filter { session.exerciseType in it.exerciseTypes }
+                .filter { it.dataOriginPackage == null || it.dataOriginPackage == session.dataOriginPackage }
+                .mapTo(mutableSetOf(), HealthConnectTaskRule::tagUid)
+            if (tags.isEmpty()) return@forEach
+            tasks.filter { it.dueDay == date && it.tagUids.any(tags::contains) }
+                .filter { handled.add(it.uid to date) }
+                .forEach { task -> planned += PlannedTaskCompletion(session.recordId, task.uid, date) }
+        }
+        return planned
+    }
+}

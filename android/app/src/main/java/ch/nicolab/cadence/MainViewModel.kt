@@ -30,6 +30,14 @@ import ch.nicolab.cadence.domain.HabitPause
 import ch.nicolab.cadence.domain.HabitTimer
 import ch.nicolab.cadence.domain.HealthConnectImportPlanner
 import ch.nicolab.cadence.domain.HealthConnectRule
+import androidx.glance.appwidget.updateAll
+import ch.nicolab.cadence.tasks.widget.TasksWidget
+import ch.nicolab.cadence.tasks.reminder.TaskReminderScheduler
+import ch.nicolab.cadence.tasks.TasksGraph
+import ch.nicolab.cadence.domain.HealthConnectTaskRule
+import ch.nicolab.cadence.domain.HealthConnectTaskPlanner
+import ch.nicolab.cadence.domain.HealthConnectTaskCandidate
+import ch.nicolab.cadence.domain.HealthConnectSession
 import ch.nicolab.cadence.domain.PauseReason
 import ch.nicolab.cadence.domain.HabitInsights
 import ch.nicolab.cadence.domain.HabitInsightsCalculator
@@ -133,8 +141,10 @@ data class HealthConnectUiState(
     val syncEnabled: Boolean = false,
     val syncing: Boolean = false,
     val rules: List<HealthConnectRule> = emptyList(),
+    val taskRules: List<HealthConnectTaskRule> = emptyList(),
     val sources: List<HealthConnectSourceOption> = emptyList(),
     val lastImportedCount: Int? = null,
+    val lastCompletedTaskCount: Int = 0,
     val failed: Boolean = false,
 )
 
@@ -209,7 +219,7 @@ class MainViewModel(
 
     fun saveHealthConnectRule(rule: HealthConnectRule, onSaved: () -> Unit = {}) = viewModelScope.launch {
         val habit = latest.firstOrNull { it.id == rule.habitId }
-        require(habit != null && habit.active && !habit.archived && habit.goal.goalType == GoalType.DURATION)
+        require(habit != null && habit.active && !habit.archived && habit.goal.goalType in HEALTH_CONNECT_GOAL_TYPES)
         repository.saveHealthConnectRule(rule)
         healthState.value = healthState.value.copy(rules = repository.getHealthConnectRules(), failed = false)
         onSaved()
@@ -219,6 +229,38 @@ class MainViewModel(
     fun deleteHealthConnectRule(habitId: String) = viewModelScope.launch {
         repository.deleteHealthConnectRule(habitId)
         healthState.value = healthState.value.copy(rules = repository.getHealthConnectRules(), failed = false)
+    }
+
+    fun saveHealthConnectTaskRule(rule: HealthConnectTaskRule) = viewModelScope.launch {
+        repository.saveHealthConnectTaskRule(rule)
+        healthState.value = healthState.value.copy(taskRules = repository.getHealthConnectTaskRules(), failed = false)
+        if (healthState.value.syncEnabled && healthState.value.permissionGranted) performHealthConnectSync()
+    }
+
+    fun deleteHealthConnectTaskRule(tagUid: String) = viewModelScope.launch {
+        repository.deleteHealthConnectTaskRule(tagUid)
+        healthState.value = healthState.value.copy(taskRules = repository.getHealthConnectTaskRules(), failed = false)
+    }
+
+    /** Coche les tâches dues le jour d'une séance associée à leur étiquette, comme une coche à la main. */
+    private suspend fun completeHealthConnectTasks(sessions: List<HealthConnectSession>): Int {
+        val rules = repository.getHealthConnectTaskRules()
+        if (rules.none(HealthConnectTaskRule::enabled)) return 0
+        val tasks = TasksGraph.repository(app)
+        val open = tasks.observeTasks().first()
+            .filter { !it.isClosed && !it.virtual }
+            .map { HealthConnectTaskCandidate(it.uid, it.tagUids.toSet(), it.dueDay) }
+        val planned = HealthConnectTaskPlanner.plan(rules, sessions, open, repository.getHealthConnectTaskCompletions())
+        planned.forEach { completion ->
+            tasks.completeTask(completion.taskUid)
+            repository.recordHealthConnectTaskCompletion(completion)
+        }
+        if (planned.isNotEmpty()) {
+            // Terminer une récurrence déplace son rappel : il faut reposer les alarmes.
+            TaskReminderScheduler.resync(app)
+            TasksWidget().updateAll(app)
+        }
+        return planned.size
     }
 
     fun healthConnectManageIntent(): android.content.Intent = healthConnect.manageAccessIntent()
@@ -232,6 +274,7 @@ class MainViewModel(
             permissionGranted = permission,
             syncEnabled = enabled,
             rules = repository.getHealthConnectRules(),
+            taskRules = repository.getHealthConnectTaskRules(),
             failed = false,
         )
         if (autoSync && availability == HealthConnectAvailability.AVAILABLE && permission && enabled) {
@@ -257,6 +300,7 @@ class MainViewModel(
             val rules = repository.getHealthConnectRules()
             val planned = HealthConnectImportPlanner.plan(rules, sessions, repository.getHealthConnectImports())
             val imported = repository.importHealthConnectEntries(planned)
+            val completedTasks = completeHealthConnectTasks(sessions)
             val sources = sessions.map { it.dataOriginPackage }.distinct().map { packageName ->
                 HealthConnectSourceOption(
                     packageName,
@@ -268,7 +312,9 @@ class MainViewModel(
                 syncing = false,
                 rules = rules,
                 sources = sources,
+                taskRules = repository.getHealthConnectTaskRules(),
                 lastImportedCount = imported,
+                lastCompletedTaskCount = completedTasks,
                 failed = false,
             )
             if (imported > 0) refreshAll()
@@ -892,3 +938,6 @@ class MainViewModel(
         )
     }
 }
+
+/** Habitudes que Health Connect sait alimenter : durée des séances, ou une coche par jour. */
+val HEALTH_CONNECT_GOAL_TYPES = setOf(GoalType.DURATION, GoalType.BINARY)

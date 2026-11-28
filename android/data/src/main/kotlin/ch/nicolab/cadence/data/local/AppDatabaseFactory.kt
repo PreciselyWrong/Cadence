@@ -37,6 +37,7 @@ object AppDatabaseFactory {
             CadenceDatabase.MIGRATION_23_24,
             CadenceDatabase.MIGRATION_24_25,
             CadenceDatabase.MIGRATION_25_26,
+            CadenceDatabase.MIGRATION_26_27,
         )
         .addCallback(HabitSyncTriggers.callback)
         .build()

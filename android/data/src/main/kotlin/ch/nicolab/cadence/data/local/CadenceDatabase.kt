@@ -32,6 +32,8 @@ import ch.nicolab.cadence.data.local.entities.HabitReminderEntity
 import ch.nicolab.cadence.data.local.entities.HabitScheduleEntity
 import ch.nicolab.cadence.data.local.entities.HabitTimerEntity
 import ch.nicolab.cadence.data.local.entities.HealthConnectImportEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskCompletionEntity
+import ch.nicolab.cadence.data.local.entities.HealthConnectTaskRuleEntity
 import ch.nicolab.cadence.data.local.entities.HealthConnectRuleEntity
 import ch.nicolab.cadence.data.local.entities.LearnedQuestionRecordEntity
 import ch.nicolab.cadence.data.local.entities.LearnedQuestionSettingsEntity
@@ -54,6 +56,8 @@ import ch.nicolab.cadence.domain.HabitGroup
         HabitTimerEntity::class,
         HealthConnectRuleEntity::class,
         HealthConnectImportEntity::class,
+        HealthConnectTaskRuleEntity::class,
+        HealthConnectTaskCompletionEntity::class,
         WidgetConfigurationEntity::class,
         WidgetHabitEntity::class,
         LearnedQuestionSettingsEntity::class,
@@ -61,7 +65,7 @@ import ch.nicolab.cadence.domain.HabitGroup
         HabitSyncOutboxEntity::class,
         HabitSyncStateEntity::class,
     ],
-    version = 26,
+    version = 27,
     exportSchema = true,
 )
 abstract class CadenceDatabase : RoomDatabase() {
@@ -86,6 +90,20 @@ abstract class CadenceDatabase : RoomDatabase() {
          * que le téléphone contient part à la première synchro, sans perte : chaque champ de chaque
          * ligne est noté comme à envoyer. Les déclencheurs sont posés à l'ouverture suivante.
          */
+        /** Health Connect coche aussi des tâches : règles par étiquette et tombstones, locales au téléphone. */
+        val MIGRATION_26_27 = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS health_connect_task_rules (tagUid TEXT NOT NULL, exerciseTypes TEXT NOT NULL, " +
+                        "dataOriginPackage TEXT, enabled INTEGER NOT NULL, PRIMARY KEY(tagUid))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS health_connect_task_completions (taskUid TEXT NOT NULL, day TEXT NOT NULL, " +
+                        "recordId TEXT NOT NULL, PRIMARY KEY(taskUid, day))",
+                )
+            }
+        }
+
         val MIGRATION_25_26 = object : Migration(25, 26) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
