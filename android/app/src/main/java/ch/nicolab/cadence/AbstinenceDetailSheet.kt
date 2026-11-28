@@ -41,6 +41,7 @@ fun AbstinenceDetailSheet(
     dismiss: () -> Unit,
     onRecordOccurrence: (() -> Unit) -> Unit,
     onEdit: () -> Unit,
+    openStatistics: (() -> Unit)? = null,
     busy: Boolean = false,
     error: String? = null,
 ) {
@@ -98,6 +99,7 @@ fun AbstinenceDetailSheet(
             }
         }
         Spacer(Modifier.height(Space.sm))
+        openStatistics?.let { TextButton(enabled = !busy, onClick = it) { Text(stringResource(R.string.habit_open_statistics)) } }
         TextButton(enabled = !busy, onClick = onEdit) { Text(stringResource(R.string.abst_edit)) }
     }
 

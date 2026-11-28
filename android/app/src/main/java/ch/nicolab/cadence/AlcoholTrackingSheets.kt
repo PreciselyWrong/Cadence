@@ -82,6 +82,7 @@ fun AlcoholDetailSheet(
     saveConsumption: (AlcoholConsumption?, LocalDate, Int, () -> Unit) -> Unit,
     deleteConsumption: (AlcoholConsumption, () -> Unit) -> Unit,
     editHabit: () -> Unit,
+    openStatistics: (() -> Unit)? = null,
     initialConsumptionId: String? = null,
     busy: Boolean = false,
     error: String? = null,
@@ -173,6 +174,7 @@ fun AlcoholDetailSheet(
             item { Text(stringResource(R.string.abstinence_assumption), style = MaterialTheme.typography.bodySmall, color = cadence.onSurfaceVariant) }
         }
         Spacer(Modifier.height(Space.sm))
+        openStatistics?.let { TextButton(enabled = !busy, onClick = it) { Text(stringResource(R.string.habit_open_statistics)) } }
         TextButton(enabled = !busy, onClick = editHabit) { Text(stringResource(R.string.abst_edit)) }
     }
 

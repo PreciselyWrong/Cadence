@@ -64,6 +64,8 @@ import ch.nicolab.cadence.domain.AbstinenceSavingsCalculator
 import ch.nicolab.cadence.domain.AbstinenceStatisticsDayStatus
 import ch.nicolab.cadence.domain.GoalType
 import ch.nicolab.cadence.domain.HabitActivityStats
+import ch.nicolab.cadence.AlcoholStatisticsSheet
+import ch.nicolab.cadence.domain.AbstinenceProfile
 import ch.nicolab.cadence.domain.HabitEntry
 import ch.nicolab.cadence.domain.HabitPatterns
 import ch.nicolab.cadence.domain.HabitStatisticsDay
@@ -873,3 +875,18 @@ private fun statisticsDayLabel(status: HabitStatisticsDayStatus): Int = when (st
 
 /** Écart de taux (en points) à partir duquel une évolution mérite une couleur sémantique ; en dessous, elle reste neutre. */
 internal const val NOTABLE_TREND_POINTS = 10
+
+/** Statistiques d'une habitude, quel que soit son type : ouvertes depuis Bilan ou depuis la fiche de l'habitude. */
+@Composable
+internal fun HabitStatisticsSheet(
+    item: HabitCardState,
+    dismiss: () -> Unit,
+    onCorrect: (HabitEntry) -> Unit,
+    openTracking: () -> Unit,
+) {
+    when {
+        item.stored.abstinenceProfile == AbstinenceProfile.ALCOHOL -> AlcoholStatisticsSheet(item, dismiss)
+        item.stored.goal.isAbstinence -> AbstinenceStatisticsSheet(item, dismiss, onCorrect = onCorrect, openTracking = openTracking)
+        else -> HabitStatisticsDetailSheet(item, onCorrect, dismiss)
+    }
+}

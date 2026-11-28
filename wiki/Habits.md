@@ -68,6 +68,7 @@ Calculation rules: a day counts as *successful* if it is "ideal", "minimum", or 
 ### The phone's statistics (Android)
 
 Android takes the analysis further, without inventing anything:
+- **Where to find them**: in **Bilan** (Review), or from any habit's sheet with **Voir les statistiques** (See statistics), including alcohol and other abstinence habits.
 - **Bilan** (Review): the number of tasks completed this week, due tasks, and **habit consistency** (30-day average).
 - **Ce que disent vos saisies** (What your entries say): **Meilleur jour** (Best day) ("`<value>` on average, versus `<average>` across all days"; for a yes/no habit, "Fait `<n>` % de ces jours" (Done on `<n>` % of these days) versus the share across all days), **Meilleur créneau** (Best time slot) (morning, noon, afternoon, evening, night), and **Ce mois, comparé au précédent** (This month, compared to the previous one) (quantity, consistency, days at minimum, days at ideal, over elapsed days, pauses excluded). The messages are cautious: "Moins de 12 saisies pour dégager un jour dominant" (Fewer than 12 entries to single out a dominant day), "Aucun jour de la semaine ne se détache nettement" (No day of the week stands out clearly), "Moins de deux mois d'historique pour comparer" (Less than two months of history to compare).
 - **Fiabilité** (Reliability): "Assez de données pour s'y fier" (Enough data to rely on it), "Encore peu de données" (Still little data), or "Trop tôt pour juger" (Too early to judge), with the number of evaluated periods.

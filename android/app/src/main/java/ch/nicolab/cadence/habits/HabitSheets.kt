@@ -167,6 +167,7 @@ internal fun QuickSheet(
     finishTimer: () -> Unit,
     resetTimer: () -> Unit,
     dismiss: () -> Unit,
+    openStatistics: (() -> Unit)? = null,
 ) {
     var custom by remember { mutableStateOf("") }
     // La note accompagne la prochaine saisie, quelle que soit la façon de la déclencher.
@@ -238,6 +239,7 @@ internal fun QuickSheet(
         }
         Spacer(Modifier.height(Space.xs))
         if (undo != null) TertiaryAction(stringResource(R.string.quick_btn_undo), Modifier.fillMaxWidth(), onClick = undo)
+        openStatistics?.let { TertiaryAction(stringResource(R.string.habit_open_statistics), Modifier.fillMaxWidth(), onClick = it) }
 
         Spacer(Modifier.height(Space.xl))
         SectionHeader(stringResource(R.string.entries_section))

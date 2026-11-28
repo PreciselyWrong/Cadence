@@ -54,6 +54,7 @@ import ch.nicolab.cadence.tasks.live.AgentMessages
 import ch.nicolab.cadence.tasks.ui.AgentMessageBanner
 import ch.nicolab.cadence.agenda.AgendaScreen
 import ch.nicolab.cadence.bilan.BilanScreen
+import ch.nicolab.cadence.bilan.HabitStatisticsSheet
 import ch.nicolab.cadence.data.local.model.PersistedHabit
 import ch.nicolab.cadence.designsystem.components.CadenceNavigation
 import ch.nicolab.cadence.designsystem.components.CadenceScreen
@@ -251,6 +252,7 @@ internal fun CadenceAppScreen(
         }
     }
     var quickHabitId by rememberSaveable { mutableStateOf<String?>(null) }
+    var statisticsHabitId by rememberSaveable { mutableStateOf<String?>(null) }
     val quick = habits.firstOrNull { it.stored.id == quickHabitId }
     var correctingId by rememberSaveable { mutableStateOf<String?>(null) }
     val correcting = habits.asSequence().flatMap { it.recentEntries.asSequence() }.firstOrNull { it.id == correctingId }
@@ -546,6 +548,7 @@ internal fun CadenceAppScreen(
     }
 
     quick?.let { item ->
+        val openStatistics = { quickHabitId = null; statisticsHabitId = item.stored.id }
         if (item.stored.abstinenceProfile == AbstinenceProfile.ALCOHOL) AlcoholDetailSheet(
             item = item,
             dismiss = { if (!busy) quickHabitId = null },
@@ -553,6 +556,7 @@ internal fun CadenceAppScreen(
             saveConsumption = { existing, date, drinks, saved -> viewModel.saveAlcoholConsumption(item, existing, date, drinks, saved) },
             deleteConsumption = viewModel::deleteAlcoholConsumption,
             editHabit = { quickHabitId = null; viewModel.clearSaveError(); editorId = item.stored.id },
+            openStatistics = openStatistics,
             busy = busy,
             error = saveError,
         ) else if (item.stored.goal.isAbstinence) AbstinenceDetailSheet(
@@ -560,6 +564,7 @@ internal fun CadenceAppScreen(
             dismiss = { if (!busy) quickHabitId = null },
             onRecordOccurrence = { saved -> viewModel.recordAbstinenceOccurrence(item, null, saved) },
             onEdit = { quickHabitId = null; viewModel.clearSaveError(); editorId = item.stored.id },
+            openStatistics = openStatistics,
             busy = busy,
             error = saveError,
         ) else QuickSheet(
@@ -573,7 +578,18 @@ internal fun CadenceAppScreen(
             { viewModel.finishTimer(item) },
             { viewModel.resetTimer(item.stored.id) },
             { quickHabitId = null },
+            openStatistics,
         )
+    }
+    habits.firstOrNull { it.stored.id == statisticsHabitId }?.let { item ->
+        HabitStatisticsSheet(
+            item,
+            dismiss = { statisticsHabitId = null },
+            onCorrect = { viewModel.clearSaveError(); correctingId = it.id },
+        ) {
+            statisticsHabitId = null
+            quickHabitId = item.stored.id
+        }
     }
     correcting?.let { entry ->
         val habit = habits.firstOrNull { it.stored.id == entry.habitId }

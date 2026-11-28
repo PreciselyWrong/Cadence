@@ -337,6 +337,7 @@
 
     <string name="insights_title">Ce que disent vos saisies</string>
     <string name="insights_not_enough">Pas encore assez de saisies pour conclure.</string>
+    <string name="habit_open_statistics">Voir les statistiques</string>
     <string name="insights_best_day">Meilleur jour</string>
     <string name="insights_best_day_detail">%1$s en moyenne, contre %2$s tous jours confondus</string>
     <string name="insights_best_day_binary_detail">Fait %1$d %% de ces jours, contre %2$d %% tous jours confondus</string>
