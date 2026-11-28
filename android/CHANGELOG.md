@@ -1,3 +1,10 @@
+## [1.50.0] : 28 novembre 2026
+
+- Health Connect coche aussi les habitudes oui/non (une séance d'un type choisi coche le jour) et les tâches : une étiquette reliée à des types de séance coche les tâches ouvertes de cette étiquette dues le jour de la séance, une fois par jour.
+- « Voir les statistiques » dans la fiche de chaque habitude, alcool et abstinences compris, sans passer par Bilan.
+- Meilleur jour d'une habitude oui/non : « Fait 42 % de ces jours » au lieu de « 0 en moyenne ».
+- Saisie rapide avec « Plus d'options » : le bouton « Ajouter » reste au-dessus du clavier.
+
 ## [1.49.0] : 26 novembre 2026
 
 - Tableau des sous-projets : sur un projet parent, la vue Tableau montre une colonne par sous-projet en cours, avec ses tâches par section du fichier TODO.md (Now, Next, Ideas) dans l'ordre du fichier, la prochaine action, et « Bloqué » ou « Périmé » quand il y a lieu. « Actualiser les TODO.md » est dans le menu de la page.
