@@ -10,7 +10,6 @@ Prochaine action: Renommer les variables `TUDUDI_*` en `CADENCE_*` sur Unraid
 
 ## Now
 
-- [ ] Hermes : mesurer les tokens du premier « Discuter avec l'IA » depuis une fiche de tâche (matin mesuré : ~37 k, `docs/47-proposals.md` « Measured cost ») #perf
 
 ## Next
 
