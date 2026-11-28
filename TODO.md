@@ -14,41 +14,30 @@ Prochaine action: Vérifier galerie et arborescence sur le téléphone ; lancer 
 
 ## Next
 
+- [ ] Renommer toutes les variables `TUDUDI_*` du conteneur Unraid en `CADENCE_*` (dont `CADENCE_PLUGINS_DIR`) avant la prochaine version : le repli `env-compat.js` disparaît ensuite #infra
+  Agent : Unraid par ssh.
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
-- [ ] Vérifier l'APK Android : galerie et arborescence (le reste vérifié par adb le 2026-11-26 : fiche, widget, ajout rapide, Listes, case de fiche, Régularité, synchro hors ligne et conflits, partage, rappels) #humain
-- [ ] Vérifier la refonte UI sur téléphone et web (détail, ajout rapide, Agenda, Bilan, Ctrl+K) #ux
+- [ ] Vérifier l'APK Android sur le téléphone : galerie, arborescence, tableau des sous-projets (projet Dev › Tableau, « Actualiser les TODO.md ») #humain
+- [ ] Vérifier sur navigateur et téléphone : détail de tâche, ajout rapide, Agenda, Bilan, Ctrl+K, tableau des sous-projets allégé de la page Dev (deux vues, État actuel court, bannière repliée) #ux
   Agent : émulateur + navigateur.
-  - Inclut : Vérifier les retours UX sur téléphone, liens, panneau KDE et add-on Firefox #humain #ux
 - [ ] Configurer le connecteur MCP pour claude.ai sur Unraid et Cloudflare (`docs/38-remote-mcp.md`) #humain #infra #secu
-- [ ] Configurer les projets TODO.md sur Unraid (`docs/35-todo-md-projects.md`) #humain #infra
-- [ ] Configurer et tester la synchro Google pendant 3 jours (`docs/33-google-sync.md`) #humain #infra
+- [ ] Synchro Google : surveiller 3 jours depuis le 2026-11-28 (connexion faite, reconnexion hebdo corrigée) #humain #infra
 - [ ] Évaluer la revue (`docs/34-review.md`) sur 2 semaines d'usage réel #humain
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
   - Inclut : Installer le nouveau RPM et tester un vrai clic sur « Terminé » #humain
   - Inclut : Tester le mode hors ligne du client Linux contre le serveur #humain
+  - Inclut : Vérifier le panneau KDE et l'add-on Firefox #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra
 - [ ] Ouvrir les issues amont et envoyer les PR préparées (`docs/fork/upstream-prs/`) #humain
-- [ ] Comparer à l'écran le calendrier Cadence avec TickTick 8.0.20 #ux
-  Agent : Pixel par adb, quand il est libre.
-- [ ] Faire relire les 22 traductions hors fr/en/ja/ko par des locuteurs natifs #humain #doc
-- [ ] Déployer et tester le plugin Hermes sur Unraid (`docs/fork/PLUGIN-GUIDE.md`) #infra
-  Agent : Unraid par ssh.
-  - Inclut : Configurer `TUDUDI_PLUGINS_DIR` et vérifier les plugins sur Unraid et Android #humain #infra
 - [ ] Vérifier la remise de tâche depuis Proches sur Android (`docs/42-proches-handoff.md`)
   Agent : Pixel par adb, quand il est libre.
 - [ ] Redéployer l'outil Gmail (`--archive-token-file`) et configurer l'agent Hermes mail #infra
   Agent : Unraid par ssh.
-- [ ] Fusionner l'amont (`chrisvel/tududi`) chaque semaine #infra
-- [ ] Parité Android -> web : revue rapide une idée à la fois #ux
-- [ ] Vérifier le tableau des sous-projets Android sur le téléphone (projet Dev › Tableau, « Actualiser les TODO.md » dans le menu) une fois le serveur publié
-  Agent : émulateur.
-- [ ] Android : vue « Projets » (portefeuille) du tableau des sous-projets, si elle manque à l'usage #code
-- [ ] Vérifier le tableau des sous-projets allégé sur la vraie page Dev (deux vues, État actuel court, bannière repliée) #ux
-  Agent : navigateur.
-- Connecter avec Google health pour cocher des tâches / habitudes
+- [ ] Fusionner l'amont (`chrisvel/tududi`) : dernière le 2026-11-13, à refaire environ chaque semaine #infra
 
 ## Ideas
 
+- Health Connect : cocher aussi des tâches (et d'autres habitudes que la durée) à partir des données de santé (préciser quelle donnée coche quoi)
 - Parité amont web seulement : quitter un partage, choisir le repreneur des tâches
 - Fixtures dorées des habitudes (abstinence, alcool, aperçus, questions apprises, semaine)
 - « Cocher une fois passé » par agenda sur Android
