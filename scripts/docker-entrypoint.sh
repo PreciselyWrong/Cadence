@@ -89,4 +89,4 @@ set_db_file_permissions
 
 # Drop privileges and execute the original start script
 echo "Starting application as user $TARGET_USER"
-exec su-exec "$TARGET_USER" dumb-init -- /app/backend/cmd/start.sh
+exec su-exec "$TARGET_USER:$TARGET_GROUP" dumb-init -- /app/backend/cmd/start.sh
