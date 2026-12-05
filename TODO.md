@@ -13,6 +13,7 @@ Prochaine action: Retirer `backend/config/env-compat.js` à la prochaine version
 
 ## Next
 
+- [ ] Web : statistiques alcool pondérées par les verres (verres par semaine, journées 1-2 / 3-4 / 5+, comparaison, calendrier en intensité), parité avec Android (`AlcoholPanel.tsx`) #web
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra

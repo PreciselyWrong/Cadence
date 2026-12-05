@@ -468,7 +468,7 @@
         <item quantity="one">%1$d quantité à renseigner</item>
         <item quantity="other">%1$d quantités à renseigner</item>
     </plurals>
-    <string name="alcohol_stats_detail_subtitle">Fréquence des consommations sur 90 jours</string>
+    <string name="alcohol_stats_detail_subtitle">Fréquence et quantités des consommations</string>
     <string name="alcohol_stats_frequency_label">Jours entre consommations</string>
     <string name="alcohol_stats_frequency">Une consommation tous les %1$s jours en moyenne</string>
     <string name="alcohol_stats_frequency_missing">Pas assez de recul pour calculer une fréquence.</string>
@@ -481,7 +481,6 @@
     <string name="alcohol_stats_known_drinks_label">verres renseignés · 30 jours</string>
     <string name="alcohol_stats_peak_drinks_label">maximum en une journée · 30 jours</string>
     <string name="alcohol_stats_record">Record</string>
-    <string name="alcohol_stats_drinks_30">%1$d verres renseignés</string>
     <string name="alcohol_stats_completeness">Quantité connue pour %1$d journée(s) sur %2$d.</string>
     <string name="alcohol_stats_calendar">Calendrier des consommations</string>
     <string name="alcohol_stats_full_history">Toutes les consommations notées</string>

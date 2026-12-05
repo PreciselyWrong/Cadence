@@ -1,6 +1,8 @@
 package ch.nicolab.cadence.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +46,10 @@ import java.util.Locale
 enum class ActivityCalendarTone {
     SUCCESS,
     SUCCESS_SOFT,
+    DANGER_SOFT,
     DANGER,
+    /** Rouge cerclé : la teinte seule ne suffit pas à distinguer le niveau le plus fort. */
+    DANGER_STRONG,
     NEUTRAL,
 }
 
@@ -164,11 +169,13 @@ fun ActivityCalendar(
                             val color = when (cell.tone) {
                                 ActivityCalendarTone.SUCCESS -> palette.success
                                 ActivityCalendarTone.SUCCESS_SOFT -> palette.successContainer
-                                ActivityCalendarTone.DANGER -> palette.error
+                                ActivityCalendarTone.DANGER_SOFT -> palette.errorContainer
+                                ActivityCalendarTone.DANGER, ActivityCalendarTone.DANGER_STRONG -> palette.error
                                 ActivityCalendarTone.NEUTRAL -> palette.containerHigh
                             }
                             val textColor = when (cell.tone) {
-                                ActivityCalendarTone.SUCCESS, ActivityCalendarTone.DANGER -> onColorOf(color)
+                                ActivityCalendarTone.SUCCESS, ActivityCalendarTone.DANGER, ActivityCalendarTone.DANGER_STRONG -> onColorOf(color)
+                                ActivityCalendarTone.DANGER_SOFT -> palette.onErrorContainer
                                 else -> palette.onSurface
                             }
 
@@ -196,7 +203,12 @@ fun ActivityCalendar(
                                     modifier = Modifier
                                         .size(Size.calendarMark)
                                         .clip(Radius.Chip)
-                                        .background(color),
+                                        .background(color)
+                                        .then(
+                                            if (cell.tone == ActivityCalendarTone.DANGER_STRONG) {
+                                                Modifier.border(2.dp, palette.onSurface, Radius.Chip)
+                                            } else Modifier
+                                        ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(

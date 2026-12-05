@@ -80,6 +80,69 @@ data class AlcoholStats(
 private fun AlcoholStatisticsDay.isObserved(): Boolean =
     status != AlcoholStatisticsDayStatus.PAUSED && status != AlcoholStatisticsDayStatus.UNOBSERVED
 
+enum class AlcoholDayIntensity { LIGHT, MODERATE, HEAVY, UNKNOWN }
+
+/** 1-2 verres : LIGHT ; 3-4 : MODERATE ; 5 et plus : HEAVY ; quantité non renseignée : UNKNOWN. */
+fun alcoholDayIntensity(standardDrinks: Int?): AlcoholDayIntensity {
+    // Un 0 classé HEAVY fausserait la bande : le modèle interdit déjà une quantité nulle ou négative.
+    require(standardDrinks == null || standardDrinks > 0) { "Standard drinks must be positive" }
+    return when {
+        standardDrinks == null -> AlcoholDayIntensity.UNKNOWN
+        standardDrinks <= 2 -> AlcoholDayIntensity.LIGHT
+        standardDrinks <= 4 -> AlcoholDayIntensity.MODERATE
+        else -> AlcoholDayIntensity.HEAVY
+    }
+}
+
+data class AlcoholWindowStats(
+    val observedDays: Int,
+    val drinkingDays: Int,
+    val knownQuantityDays: Int,
+    /** Somme des quantités connues des jours de consommation ; les quantités inconnues ne comptent pas. */
+    val totalDrinks: Int,
+    /** Null sous 7 jours observés : une moyenne hebdomadaire sur moins d'une semaine serait trompeuse. */
+    val drinksPerWeek: Double?,
+    val averagePerDrinkingDay: Double?,
+    val peakDrinks: Int?,
+    val lightDays: Int,
+    val moderateDays: Int,
+    val heavyDays: Int,
+    val unknownDays: Int,
+    val previousDrinksPerWeek: Double?,
+)
+
+/** lengthDays null = tout l'historique suivi. */
+fun AlcoholStats.window(lengthDays: Int?): AlcoholWindowStats {
+    require(lengthDays == null || lengthDays > 0) { "Window length must be positive" }
+    val previousDrinksPerWeek = lengthDays
+        ?.takeIf { days.size >= 2 * it }
+        ?.let { days.subList(days.size - 2 * it, days.size - it).summarize().drinksPerWeek }
+    val window = if (lengthDays == null) days else days.takeLast(lengthDays)
+    return window.summarize(previousDrinksPerWeek)
+}
+
+private fun List<AlcoholStatisticsDay>.summarize(previousDrinksPerWeek: Double? = null): AlcoholWindowStats {
+    val observed = count(AlcoholStatisticsDay::isObserved)
+    val drinking = filter { it.status == AlcoholStatisticsDayStatus.DRINKING || it.status == AlcoholStatisticsDayStatus.TODAY_DRINKING }
+    val known = drinking.mapNotNull(AlcoholStatisticsDay::standardDrinks)
+    val totalDrinks = known.sum()
+    val intensities = drinking.map { alcoholDayIntensity(it.standardDrinks) }
+    return AlcoholWindowStats(
+        observedDays = observed,
+        drinkingDays = drinking.size,
+        knownQuantityDays = known.size,
+        totalDrinks = totalDrinks,
+        drinksPerWeek = if (observed < 7) null else totalDrinks * 7.0 / observed,
+        averagePerDrinkingDay = known.takeIf { it.isNotEmpty() }?.let { totalDrinks.toDouble() / it.size },
+        peakDrinks = known.maxOrNull(),
+        lightDays = intensities.count { it == AlcoholDayIntensity.LIGHT },
+        moderateDays = intensities.count { it == AlcoholDayIntensity.MODERATE },
+        heavyDays = intensities.count { it == AlcoholDayIntensity.HEAVY },
+        unknownDays = intensities.count { it == AlcoholDayIntensity.UNKNOWN },
+        previousDrinksPerWeek = previousDrinksPerWeek,
+    )
+}
+
 /**
  * Temps suivi sans prétendre connaître l'heure d'une consommation datée.
  * Une saisie faite sur le moment conserve son heure exacte. Une saisie rétroactive sans

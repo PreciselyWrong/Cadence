@@ -84,7 +84,21 @@
     <string name="alcohol_stats_drinking_days_label">Jours avec alcool</string>
     <string name="alcohol_stats_known_drinks_short">Verres notés</string>
     <string name="alcohol_stats_average_drinks_short">Moyenne / jour bu</string>
-    <string name="alcohol_stats_peak_drinks_short">Record sur un jour</string>
+    <string name="alcohol_stats_peak_drinks_short">Maximum en un jour</string>
+    <string name="alcohol_stats_per_week_label">Verres par semaine</string>
+    <string name="alcohol_stats_trend_down">Verres par semaine : %1$s de moins que sur les %2$d jours précédents</string>
+    <string name="alcohol_stats_trend_up">Verres par semaine : %1$s de plus que sur les %2$d jours précédents</string>
+    <string name="alcohol_stats_trend_stable">Verres par semaine : comme sur les %1$d jours précédents</string>
+    <string name="alcohol_stats_bands_title">Journées selon le nombre de verres</string>
+    <string name="alcohol_stats_band_light">1 ou 2 verres</string>
+    <string name="alcohol_stats_band_moderate">3 ou 4 verres</string>
+    <string name="alcohol_stats_band_heavy">5 verres ou plus</string>
+    <string name="alcohol_stats_band_unknown">Quantité à préciser</string>
+    <plurals name="alcohol_stats_band_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="alcohol_stats_calendar_help">Rose : 1 ou 2 verres. Rouge : 3 ou 4, ou quantité à préciser. Rouge cerclé : 5 ou plus.</string>
     <string name="alcohol_stats_average_sober_short">Pause moyenne entre verres</string>
     <string name="abstinence_stats_clear_days_label">Jours sans écart</string>
     <string name="abstinence_stats_occurrences_label">Écarts notés</string>

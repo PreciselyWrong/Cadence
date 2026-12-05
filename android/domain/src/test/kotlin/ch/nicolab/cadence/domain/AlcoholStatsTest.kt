@@ -197,4 +197,87 @@ class AlcoholStatsTest {
             ),
         )
     }
+
+    @Test fun `drink intensity bands follow the standard drink thresholds`() {
+        assertEquals(AlcoholDayIntensity.LIGHT, alcoholDayIntensity(1))
+        assertEquals(AlcoholDayIntensity.LIGHT, alcoholDayIntensity(2))
+        assertEquals(AlcoholDayIntensity.MODERATE, alcoholDayIntensity(3))
+        assertEquals(AlcoholDayIntensity.MODERATE, alcoholDayIntensity(4))
+        assertEquals(AlcoholDayIntensity.HEAVY, alcoholDayIntensity(5))
+        assertEquals(AlcoholDayIntensity.UNKNOWN, alcoholDayIntensity(null))
+    }
+
+    @Test fun `window counts drinking days by intensity and keeps unknown amounts out of totals`() {
+        val result = stats(consumptions = listOf(
+            consumption(0), consumption(1, 2), consumption(2, 3), consumption(3, 5), consumption(20, 9),
+        )).window(10)
+
+        assertEquals(10, result.observedDays)
+        assertEquals(4, result.drinkingDays)
+        assertEquals(3, result.knownQuantityDays)
+        assertEquals(10, result.totalDrinks)
+        assertEquals(10.0 / 3, result.averagePerDrinkingDay)
+        assertEquals(5, result.peakDrinks)
+        assertEquals(1, result.lightDays)
+        assertEquals(1, result.moderateDays)
+        assertEquals(1, result.heavyDays)
+        assertEquals(1, result.unknownDays)
+    }
+
+    @Test fun `window without known quantities has no average or peak`() {
+        val result = stats(consumptions = listOf(consumption(0))).window(10)
+
+        assertEquals(0, result.totalDrinks)
+        assertNull(result.averagePerDrinkingDay)
+        assertNull(result.peakDrinks)
+    }
+
+    @Test fun `window drinks per week scales the thirty observed days to seven`() {
+        val result = stats(consumptions = listOf(consumption(0, 2), consumption(10, 4), consumption(40, 6)))
+            .window(30)
+
+        assertEquals(30, result.observedDays)
+        assertEquals(6, result.totalDrinks)
+        assertEquals(42.0 / 30, result.drinksPerWeek)
+    }
+
+    @Test fun `window without seven observed days has no weekly figure`() {
+        val short = stats(consumptions = listOf(consumption(0, 2))).window(6)
+        val week = stats(consumptions = listOf(consumption(0, 2))).window(7)
+
+        assertEquals(6, short.observedDays)
+        assertNull(short.drinksPerWeek)
+        assertEquals(2.0, week.drinksPerWeek)
+    }
+
+    @Test fun `paused days leave the observed days and the weekly figure`() {
+        val result = stats(
+            consumptions = listOf(consumption(1, 7), consumption(3, 9)),
+            pauses = listOf(HabitPause(today.minusDays(4), today.minusDays(1))),
+        ).window(10)
+
+        assertEquals(7, result.observedDays)
+        assertEquals(1, result.drinkingDays)
+        assertEquals(7.0, result.drinksPerWeek)
+    }
+
+    @Test fun `previous window compares the thirty days right before the current one`() {
+        val result = stats(consumptions = listOf(
+            consumption(0, 2), consumption(10, 4), consumption(40, 6), consumption(45, 7),
+        )).window(30)
+
+        assertEquals(6, result.totalDrinks)
+        assertEquals(91.0 / 30, result.previousDrinksPerWeek)
+    }
+
+    @Test fun `previous comparison needs two full windows of history`() {
+        assertNull(stats(consumptions = listOf(consumption(0, 2))).window(200).previousDrinksPerWeek)
+    }
+
+    @Test fun `window without length has no previous comparison`() {
+        val result = stats(consumptions = listOf(consumption(0, 2), consumption(40, 6))).window(null)
+
+        assertEquals(121, result.observedDays)
+        assertNull(result.previousDrinksPerWeek)
+    }
 }

@@ -75,9 +75,12 @@ class AlcoholTrackingSheetsTest {
     }
 
     @Test
-    fun darkStatisticsShowInsufficientSampleAndCalendar() {
+    fun darkStatisticsWeighDaysByDrinks() {
         val today = LocalDate.now()
-        val item = alcoholItem(today, listOf(consumption(today.minusDays(3), 2)))
+        val item = alcoholItem(
+            today,
+            listOf(consumption(today.minusDays(3), 2), consumption(today.minusDays(6), 6)),
+        )
 
         compose.setContent {
             CadenceTheme(Appearance(themeMode = ThemeMode.DARK)) {
@@ -85,9 +88,12 @@ class AlcoholTrackingSheetsTest {
             }
         }
 
-        compose.onNodeWithText("Pas assez de recul pour calculer une fréquence.").assertIsDisplayed()
-        compose.onNodeWithText("Calendrier des consommations").assertIsDisplayed()
-        compose.onNodeWithText("2 verres renseignés").assertIsDisplayed()
+        compose.onNodeWithText("Verres par semaine").assertIsDisplayed()
+        compose.onNodeWithTag("alcohol_intensity_breakdown").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("1 ou 2 verres").assertIsDisplayed()
+        compose.onNodeWithText("5 verres ou plus").assertIsDisplayed()
+        compose.onAllNodesWithText("3 ou 4 verres").assertCountEquals(0)
+        compose.onNodeWithText("Calendrier des consommations").performScrollTo().assertIsDisplayed()
     }
 
     private fun alcoholItem(today: LocalDate, consumptions: List<AlcoholConsumption>): HabitCardState {

@@ -1,6 +1,7 @@
 package ch.nicolab.cadence
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +59,10 @@ import ch.nicolab.cadence.designsystem.theme.cadence
 import ch.nicolab.cadence.designsystem.theme.habitAccent
 import ch.nicolab.cadence.domain.AbstinenceProfile
 import ch.nicolab.cadence.domain.AlcoholConsumption
+import ch.nicolab.cadence.domain.AlcoholDayIntensity
+import ch.nicolab.cadence.domain.AlcoholWindowStats
+import ch.nicolab.cadence.domain.alcoholDayIntensity
+import ch.nicolab.cadence.domain.window
 import ch.nicolab.cadence.domain.AlcoholStatisticsDay
 import ch.nicolab.cadence.domain.AlcoholStatisticsDayStatus
 import ch.nicolab.cadence.ui.components.ActivityCalendar
@@ -445,53 +450,8 @@ fun AlcoholStatisticsSheet(item: HabitCardState, dismiss: () -> Unit) {
                 )
             }
             item {
-                val (drinkingDays, observedDays, standardDrinks) = when (period) {
-                    CalendarPeriod.DAYS_30 -> Triple(stats.drinkingDays30, stats.observedDays30, stats.standardDrinks30)
-                    CalendarPeriod.DAYS_90 -> Triple(stats.drinkingDays90, stats.observedDays90, stats.standardDrinks30)
-                    CalendarPeriod.YEAR_1 -> Triple(stats.drinkingDays365, stats.observedDays365, stats.standardDrinks365)
-                    CalendarPeriod.ALL_TIME -> Triple(stats.drinkingDaysAllTime, stats.observedDaysAllTime, stats.standardDrinksAllTime)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    MetricCard(
-                        value = "$drinkingDays / $observedDays",
-                        label = stringResource(R.string.alcohol_stats_drinking_days_label),
-                        icon = Icons.Outlined.EventBusy,
-                        iconTint = if (drinkingDays > 0) cadence.error else cadence.onSurfaceVariant,
-                        valueColor = if (drinkingDays > 0) cadence.error else cadence.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricCard(
-                        value = stats.averageSoberDaysBetweenDrinking?.let(::formatAlcoholAverage)?.let { "$it j" } ?: "—",
-                        label = stringResource(R.string.alcohol_stats_average_sober_short),
-                        icon = Icons.Outlined.CheckCircle,
-                        iconTint = cadence.success,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            item {
-                val standardDrinks = when (period) {
-                    CalendarPeriod.DAYS_30 -> stats.standardDrinks30
-                    CalendarPeriod.DAYS_90 -> stats.standardDrinks30
-                    CalendarPeriod.YEAR_1 -> stats.standardDrinks365
-                    CalendarPeriod.ALL_TIME -> stats.standardDrinksAllTime
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    MetricCard(
-                        value = stringResource(R.string.alcohol_stats_drinks_30, standardDrinks),
-                        label = stringResource(R.string.alcohol_stats_known_drinks_short),
-                        icon = Icons.Outlined.LocalBar,
-                        iconTint = accent,
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricCard(
-                        value = stats.averageDrinksPerDrinkingDay30?.let(::formatAlcoholAverage) ?: "—",
-                        label = stringResource(R.string.alcohol_stats_average_drinks_short),
-                        icon = Icons.Outlined.Speed,
-                        iconTint = accent,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                val window = stats.window(period.days)
+                AlcoholPeriodSummary(window = window, period = period, accent = accent)
             }
             item { Hairline() }
             item {
@@ -533,7 +493,7 @@ private fun AlcoholCalendar(days: List<AlcoholStatisticsDay>) {
     if (days.isEmpty()) return
     val cells = days.map { day ->
         val tone = when (day.status) {
-            AlcoholStatisticsDayStatus.DRINKING, AlcoholStatisticsDayStatus.TODAY_DRINKING -> ActivityCalendarTone.DANGER
+            AlcoholStatisticsDayStatus.DRINKING, AlcoholStatisticsDayStatus.TODAY_DRINKING -> alcoholIntensityTone(alcoholDayIntensity(day.standardDrinks))
             AlcoholStatisticsDayStatus.CLEAR -> ActivityCalendarTone.SUCCESS
             AlcoholStatisticsDayStatus.TODAY_CLEAR -> ActivityCalendarTone.SUCCESS_SOFT
             AlcoholStatisticsDayStatus.PAUSED, AlcoholStatisticsDayStatus.UNOBSERVED -> ActivityCalendarTone.NEUTRAL
@@ -550,7 +510,143 @@ private fun AlcoholCalendar(days: List<AlcoholStatisticsDay>) {
     ActivityCalendar(
         cells = cells,
         title = stringResource(R.string.alcohol_stats_calendar),
+        helpText = stringResource(R.string.alcohol_stats_calendar_help),
     )
+}
+
+private fun alcoholIntensityTone(intensity: AlcoholDayIntensity): ActivityCalendarTone = when (intensity) {
+    AlcoholDayIntensity.LIGHT -> ActivityCalendarTone.DANGER_SOFT
+    AlcoholDayIntensity.MODERATE, AlcoholDayIntensity.UNKNOWN -> ActivityCalendarTone.DANGER
+    AlcoholDayIntensity.HEAVY -> ActivityCalendarTone.DANGER_STRONG
+}
+
+@Composable
+private fun AlcoholPeriodSummary(window: AlcoholWindowStats, period: CalendarPeriod, accent: Color) {
+    val palette = cadence
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+            MetricCard(
+                value = "${window.drinkingDays} / ${window.observedDays}",
+                label = stringResource(R.string.alcohol_stats_drinking_days_label),
+                icon = Icons.Outlined.EventBusy,
+                iconTint = if (window.drinkingDays > 0) palette.error else palette.onSurfaceVariant,
+                valueColor = if (window.drinkingDays > 0) palette.error else palette.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            MetricCard(
+                value = window.drinksPerWeek?.let(::formatAlcoholAverage) ?: "–",
+                label = stringResource(R.string.alcohol_stats_per_week_label),
+                icon = Icons.Outlined.DateRange,
+                iconTint = accent,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+            MetricCard(
+                value = window.totalDrinks.toString(),
+                label = stringResource(R.string.alcohol_stats_known_drinks_short),
+                icon = Icons.Outlined.LocalBar,
+                iconTint = accent,
+                modifier = Modifier.weight(1f),
+            )
+            MetricCard(
+                value = window.averagePerDrinkingDay?.let(::formatAlcoholAverage) ?: "–",
+                label = stringResource(R.string.alcohol_stats_average_drinks_short),
+                icon = Icons.Outlined.Speed,
+                iconTint = accent,
+                modifier = Modifier.weight(1f),
+            )
+            MetricCard(
+                value = window.peakDrinks?.toString() ?: "–",
+                label = stringResource(R.string.alcohol_stats_peak_drinks_short),
+                icon = Icons.Outlined.EmojiEvents,
+                iconTint = palette.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        AlcoholTrend(window, period)
+        if (window.drinkingDays > 0) AlcoholIntensityBreakdown(window)
+    }
+}
+
+@Composable
+private fun AlcoholTrend(window: AlcoholWindowStats, period: CalendarPeriod) {
+    val current = window.drinksPerWeek ?: return
+    val previous = window.previousDrinksPerWeek ?: return
+    val days = period.days ?: return
+    val palette = cadence
+    val delta = current - previous
+    val (text, color) = when {
+        kotlin.math.abs(delta) < 0.5 -> stringResource(R.string.alcohol_stats_trend_stable, days) to palette.onSurfaceVariant
+        delta < 0 -> stringResource(R.string.alcohol_stats_trend_down, formatAlcoholAverage(-delta), days) to palette.success
+        else -> stringResource(R.string.alcohol_stats_trend_up, formatAlcoholAverage(delta), days) to palette.error
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.testTag("alcohol_trend"))
+}
+
+@Composable
+private fun AlcoholIntensityBreakdown(window: AlcoholWindowStats) {
+    val palette = cadence
+    val rows = listOf(
+        Triple(stringResource(R.string.alcohol_stats_band_light), window.lightDays, ActivityCalendarTone.DANGER_SOFT),
+        Triple(stringResource(R.string.alcohol_stats_band_moderate), window.moderateDays, ActivityCalendarTone.DANGER),
+        Triple(stringResource(R.string.alcohol_stats_band_heavy), window.heavyDays, ActivityCalendarTone.DANGER_STRONG),
+        Triple(stringResource(R.string.alcohol_stats_band_unknown), window.unknownDays, ActivityCalendarTone.DANGER),
+    ).filter { (_, count, _) -> count > 0 }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(Radius.Chip)
+            .background(palette.card)
+            .padding(horizontal = Space.md, vertical = Space.sm)
+            .testTag("alcohol_intensity_breakdown"),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
+        Text(stringResource(R.string.alcohol_stats_bands_title), style = MaterialTheme.typography.titleSmall, color = palette.onSurface)
+        rows.forEach { (label, count, tone) ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val swatch = Modifier.size(Size.iconSm).clip(Radius.Chip)
+                Box(
+                    when (tone) {
+                        ActivityCalendarTone.DANGER_SOFT -> swatch.background(palette.errorContainer)
+                        ActivityCalendarTone.DANGER_STRONG -> swatch.background(palette.error).border(2.dp, palette.onSurface, Radius.Chip)
+                        else -> swatch.background(palette.error)
+                    },
+                )
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = palette.onSurface, modifier = Modifier.weight(1f))
+                Text(
+                    pluralStringResource(R.plurals.alcohol_stats_band_days, count, count),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onSurfaceVariant,
+                )
+            }
+            LinearBar(fraction = count.toFloat() / window.drinkingDays)
+        }
+    }
+}
+
+@Composable
+private fun LinearBar(fraction: Float) {
+    val palette = cadence
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .clip(Radius.Pill)
+            .background(palette.containerHigh),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .height(4.dp)
+                .clip(Radius.Pill)
+                .background(palette.onSurfaceVariant),
+        )
+    }
 }
 
 @Composable
