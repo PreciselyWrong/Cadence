@@ -1,3 +1,8 @@
+## [1.50.2] : 9 décembre 2026
+
+- Statistiques alcool comptées en verres : verres par semaine, journées à 1-2, 3-4 et 5 verres et plus, comparaison avec la période précédente, calendrier teinté selon le nombre de verres.
+- La période 90 jours affichait les verres des 30 derniers jours ; elle compte maintenant les 90 jours.
+
 ## [1.50.1] : 28 novembre 2026
 
 - Health Connect : le bouton « Enregistrer l'association » reste visible sous la liste des types d'activité, les applications sources s'affichent par leur nom quand Android le permet, et « 1 type d'activité » au singulier.
