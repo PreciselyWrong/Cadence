@@ -4,6 +4,11 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.09
+
+- **Statistiques alcool sur le web** : la fiche d'une habitude alcool compte en verres, comme sur Android (verres par semaine, journées à 1-2, 3-4 et 5 verres et plus, comparaison avec la période précédente, calendrier teinté selon les verres).
+- **Variables `TUDUDI_*` plus lues** : la compatibilité avec les anciens noms est retirée ; une installation qui les utilise encore doit les renommer en `CADENCE_*` (par exemple `TUDUDI_USER_EMAIL` devient `CADENCE_USER_EMAIL`).
+
 ## 2026.11.28.4
 
 - Publication d'Android 1.50.1 (corrections de l'écran Health Connect). Aucun changement du serveur ni du web.
