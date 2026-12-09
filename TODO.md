@@ -3,17 +3,19 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main` | Arbre: modifications non commitées
-Tests: Android `:tasks` vert, backend todo-md + upgrade verts (2026-11-26)
+Branche: `feat/web-alcohol-stats` (non poussée) | Arbre: `AGENTS.md` modifié hors de cette branche, non commité
+Tests: frontend Habits + `alcoholStats` verts (53), `tsc` et ESLint verts (2026-12-09) ; backend non relancé (sqlite3 natif)
 Bloqueur: aucun
-Prochaine action: Retirer `backend/config/env-compat.js` à la prochaine version (prod déjà en `CADENCE_*`)
+Prochaine action: relancer les tests backend sur Fedora, puis fusionner `feat/web-alcohol-stats` dans `main` (accord de Nicolas) avec entrée CHANGELOG + `cadenceVersion`
 
 ## Now
 
 
 ## Next
 
-- [ ] Web : statistiques alcool pondérées par les verres (verres par semaine, journées 1-2 / 3-4 / 5+, comparaison, calendrier en intensité), parité avec Android (`AlcoholPanel.tsx`) #web
+- [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
+- [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
+- [ ] Changelog de la prochaine mise en prod : les variables `TUDUDI_*` ne sont plus lues (vérifier le compose Unraid avant) #infra
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra
@@ -28,6 +30,8 @@ Prochaine action: Retirer `backend/config/env-compat.js` à la prochaine version
 - Limite de projets actifs (compteur seulement)
 
 ## Done
+- [x] Web : statistiques alcool pondérées par les verres (verres par semaine, journées 1-2 / 3-4 / 5+, comparaison, calendrier en intensité), parité avec Android (`AlcoholStats.tsx`, `frontend/utils/alcoholStats.ts`) #web
+- [x] Retirer `backend/config/env-compat.js` (les `TUDUDI_*` ne sont plus lus)
 - [x] Annuler la série « Weekly Planning » (doublon de « Revue hebdo »)
 - [x] Ouvrir la tâche au clic depuis le widget Android #bug
 - [x] Signer l'add-on Firefox Cadence en non listé (`web-ext sign --channel=unlisted`) #humain #infra

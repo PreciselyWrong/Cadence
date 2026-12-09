@@ -12,6 +12,10 @@ Interface directe, très claire, sans encombrement. Références de comportement
 
 ## Journal
 
+### 2026-12-09 : statistiques alcool pondérées par les verres sur le web
+
+- **Décision** : la page d'une habitude alcool montre « Statistiques alcool » au-dessus de la saisie des verres, reprise de la feuille Android : choix 30 jours / 90 jours (par défaut) / 1 an / Tout, jours avec alcool sur jours suivis, verres par semaine (à partir de 7 jours suivis), verres notés, moyenne par jour bu, maximum en un jour, ligne de comparaison avec la même durée juste avant, journées 1-2 / 3-4 / 5+ / à préciser, et calendrier hebdomadaire teinté (rose, rouge, rouge cerclé). Calcul dans `frontend/utils/alcoholStats.ts`, jumeau de `AlcoholStats.kt`. **Android** : rien à reprendre, c'est la parité.
+
 ### 2026-11-26 : « Découper en étapes » dans la fiche de tâche
 
 - **Problème** : une grosse tâche reste sans premier geste à faire ; ajouter à la main cinq sous-tâches minutées est long.

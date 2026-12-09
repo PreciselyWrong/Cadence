@@ -292,7 +292,9 @@ Natural key, unique per user: `habit_uid` + `local_date`; a second row with the 
 
 The fixtures in `fixtures/habits/*.json` (172 cases: evaluation, limits and free activities, minimum and ideal, progressions, pauses and trips, streaks, statistics, patterns, activity, timers, groups) are replayed by `backend/tests/unit/habits/goldenFixtures.test.js` and by `android/domain/.../GoldenFixturesTest.kt`. A rule changed on one side only fails one of them. A new rule starts with a new fixture, red on both sides.
 
-Not mirrored yet (Kotlin only): abstinence and alcohol statistics (`AbstinenceStats`, `AlcoholStats`, savings, elapsed time), habit insights, learned-question planning, week outlook and widget logic.
+Alcohol statistics weighed by drinks (`AlcoholStatsCalculator` days, `alcoholDayIntensity`, `AlcoholStats.window`) have a web twin in `frontend/utils/alcoholStats.ts`, tested on the same cases as `AlcoholStatsTest.kt` (no shared fixture yet).
+
+Not mirrored yet (Kotlin only): abstinence statistics and the rest of the alcohol ones (`AbstinenceStats`, sober runs, rest plan, savings, elapsed time), habit insights, learned-question planning, week outlook and widget logic.
 
 ### REST
 

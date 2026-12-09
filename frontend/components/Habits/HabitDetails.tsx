@@ -27,6 +27,7 @@ import EntryEditor from './EntryEditor';
 import PauseEditor from './PauseEditor';
 import AbstinencePanel from './AbstinencePanel';
 import AlcoholPanel from './AlcoholPanel';
+import AlcoholStats from './AlcoholStats';
 import { habitTint } from './HabitCard';
 import {
     describeGoal,
@@ -545,6 +546,9 @@ const HabitDetails: React.FC = () => {
                     entries={entries}
                     onChanged={() => load(month)}
                 />
+            )}
+            {isAlcoholHabit(habit) && (
+                <AlcoholStats habit={habit} today={today} timezone={timezone} />
             )}
             {isAlcoholHabit(habit) && (
                 <AlcoholPanel
