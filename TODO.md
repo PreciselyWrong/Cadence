@@ -3,10 +3,10 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main`, poussée, en prod en Cadence 2026.12.09 (image `20dedc6f7`, version servie vérifiée, wiki publié) | Arbre: `AGENTS.md` modifié, non commité, sans rapport
-Tests: backend (config, auth, IA, hosted, habits : 236) et frontend Habits + `alcoholStats` (53) verts, ESLint et build verts (2026-12-09)
+Branche: `main`, poussée, en prod en Cadence 2026.12.09.2 (image `284f24d73`, version servie vérifiée) et Android 1.50.2 sur NicoApps | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Tests: backend (config, auth, IA, hosted, habits : 236), frontend Habits + `alcoholStats` (53) et Android (domaine + alcool app : 487) verts, ESLint et build verts (2026-12-09)
 Bloqueur: aucun
-Prochaine action: publier les statistiques alcool Android (monter versionName)
+Prochaine action: aucune en cours ; voir Next
 
 ## Now
 
@@ -16,7 +16,7 @@ Prochaine action: publier les statistiques alcool Android (monter versionName)
 - [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
 - [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
 - [x] Changelog de la prochaine mise en prod : les variables `TUDUDI_*` ne sont plus lues (compose Unraid vérifié le 2026-12-09 : aucune `TUDUDI_*`) #infra
-- [ ] Android : publier les statistiques alcool pondérées (`cd3dd9cb0`) ; versionName encore 1.50.1, déjà publié, donc pas d'APK envoyé en 2026.12.09 #android
+- [x] Android : publier les statistiques alcool pondérées (`cd3dd9cb0`) : Android 1.50.2 sur NicoApps le 2026-12-09 (tag `android-v1.50.2`) #android
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra
