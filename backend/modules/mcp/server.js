@@ -1,7 +1,5 @@
 'use strict';
 
-require('../../config/env-compat');
-
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const {
     StdioServerTransport,
@@ -132,7 +130,6 @@ async function startMcpServer() {
 if (require.main === module) {
     // Load environment variables
     require('dotenv').config();
-    require('../../config/env-compat').applyLegacyEnv();
 
     // Initialize database connection
     const { sequelize } = require('../../models');

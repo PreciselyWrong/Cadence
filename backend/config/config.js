@@ -1,4 +1,3 @@
-require('./env-compat');
 const path = require('path');
 
 if (

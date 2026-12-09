@@ -1,7 +1,5 @@
 'use strict';
 
-require('./env-compat');
-
 // Plan catalog for hosted mode. Limits are per user; null means unlimited.
 // Feature keys gate whole capabilities. CADENCE_PLANS_JSON (a JSON object
 // with the same shape) is deep-merged over these defaults, so an operator

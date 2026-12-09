@@ -1,6 +1,4 @@
 require('dotenv').config();
-// After dotenv so legacy TUDUDI_* names from a .env file are mapped too.
-require('./config/env-compat');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');

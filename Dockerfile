@@ -132,9 +132,8 @@ VOLUME ["/app/backups"]
 
 EXPOSE 3002
 
-# CADENCE_* defaults are not set here: an image-level value would shadow a
-# legacy TUDUDI_* one (see backend/config/env-compat.js). The code carries the
-# defaults; scripts/docker-entrypoint.sh sets the upload and backup paths.
+# CADENCE_* defaults are not set here: the code carries them, and
+# scripts/docker-entrypoint.sh sets the upload and backup paths.
 # The commit the image is built from, shown beside the version.
 ARG CADENCE_BUILD=
 ENV CADENCE_BUILD=${CADENCE_BUILD}

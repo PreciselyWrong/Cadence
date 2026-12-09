@@ -280,7 +280,7 @@ Cadence builds on [chrisvel/tududi](https://github.com/chrisvel/tududi) (last sy
 
 ## Getting started
 
-Environment variables are `CADENCE_*`. The former `TUDUDI_*` names are still read, with a startup warning, until the next release; rename them in your `.env` or compose file. Cadence keeps the other technical names of tududi so that existing installs keep working: the database files, the cookies and the `tt_` API key prefix are unchanged. Only the displayed name and the image name (`ghcr.io/preciselywrong/cadence`) changed.
+Environment variables are `CADENCE_*`; the former `TUDUDI_*` names are no longer read, so rename them in your `.env` or compose file. Cadence keeps the other technical names of tududi so that existing installs keep working: the database files, the cookies and the `tt_` API key prefix are unchanged. Only the displayed name and the image name (`ghcr.io/preciselywrong/cadence`) changed.
 
 ### Quick start
 

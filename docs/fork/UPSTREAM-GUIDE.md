@@ -2,7 +2,7 @@
 
 > Moved verbatim from `CLAUDE.md`, which became the one-line adapter `@AGENTS.md` when the fork was renamed Cadence. This is the upstream tududi guide: its doc index, architecture summary and commands stay valid for the server and web front.
 
-> Environment variables: upstream code reads `TUDUDI_*`; when merging, rename them to `CADENCE_*` (the fork's `backend/config/env-compat.js` only keeps the old names working for one release).
+> Environment variables: upstream code reads `TUDUDI_*`; when merging, rename them to `CADENCE_*` (the fork no longer reads the old names).
 
 # CLAUDE.md
 
