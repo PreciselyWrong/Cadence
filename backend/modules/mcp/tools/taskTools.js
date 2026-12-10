@@ -49,6 +49,10 @@ const {
     logTaskChanges,
 } = require('../../tasks/utils/logging');
 const {
+    placementOf,
+    moveSubtasksWithParent,
+} = require('../../tasks/operations/subtasks');
+const {
     processDueDateForStorage,
     processDeferUntilForStorage,
 } = require('../../../utils/timezone-utils');
@@ -1076,8 +1080,12 @@ function registerTaskTools(server, context, tools) {
             }
 
             let newTags;
+            const placementBefore = placementOf(task);
             await sequelize.transaction(async (transaction) => {
                 await task.update(updates, { transaction });
+                await moveSubtasksWithParent(task, placementBefore, {
+                    transaction,
+                });
 
                 const tagInstances = await resolveTagsForTransaction(
                     params.tags,
@@ -1495,7 +1503,7 @@ function registerTaskTools(server, context, tools) {
                     params.due_date,
                     context.user.timezone
                 ),
-                project_id: parentTask.project_id,
+                ...placementOf(parentTask),
             };
 
             await entitlements.assertCanCreate(context.userId, 'task');

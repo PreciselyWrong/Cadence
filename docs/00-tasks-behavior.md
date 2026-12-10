@@ -218,6 +218,7 @@ In Minimal mode, four task lists share two pieces at their top and bottom. Dense
     - Completing all subtasks doesn't auto-complete the parent
     - Completing the parent doesn't auto-complete subtasks
     - Deleting the parent deletes all subtasks (cascade)
+    - A subtask lives in its parent's project, area and goal, however it was added, and moves with the parent when the parent moves
 
 20. **Subtask visibility rules:**
     - Subtasks don't appear in main task lists (only under parent)

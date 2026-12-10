@@ -107,6 +107,47 @@ describe('Offline sync API', () => {
         expect(task.project_id).toBe(project.id);
     });
 
+    it('keeps a subtask made or left on a device in its parent project', async () => {
+        const op = (id, entity, uid, fields, ms) =>
+            upsert(id, entity, uid, fields, hlc(ms));
+        await push(agent, [
+            op('p-1', 'project', 'placeproject001', { name: 'One' }, 1000),
+            op('p-2', 'project', 'placeproject002', { name: 'Two' }, 1000),
+            op(
+                'p-3',
+                'task',
+                'placeparent0001',
+                { name: 'Parent', project_uid: 'placeproject001' },
+                1100
+            ),
+            op(
+                'p-4',
+                'task',
+                'placechild00001',
+                { name: 'Child', parent_task_uid: 'placeparent0001' },
+                1200
+            ),
+        ]);
+        const projectOfChild = async () => {
+            const child = await Task.findOne({
+                where: { uid: 'placechild00001' },
+            });
+            return (await Project.findByPk(child.project_id))?.uid;
+        };
+        expect(await projectOfChild()).toBe('placeproject001');
+
+        await push(agent, [
+            op(
+                'p-5',
+                'task',
+                'placeparent0001',
+                { project_uid: 'placeproject002' },
+                1300
+            ),
+        ]);
+        expect(await projectOfChild()).toBe('placeproject002');
+    });
+
     it('merges two offline edits field by field', async () => {
         await push(agent, [
             upsert(

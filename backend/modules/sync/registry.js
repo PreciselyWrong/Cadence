@@ -98,6 +98,15 @@ const ENTITIES = {
                     return 'invalid_reference:section_uid';
                 }
             }
+            // A new subtask lives where its parent lives, as on the web.
+            if (!row && values.parent_task_id) {
+                const { Task } = require('../../models');
+                const { placementOf } = require('../tasks/operations/subtasks');
+                const parent = await Task.findByPk(values.parent_task_id, {
+                    attributes: ['id', 'project_id', 'area_id', 'goal_id'],
+                });
+                if (parent) Object.assign(values, placementOf(parent));
+            }
             if (!('assigned_to' in values)) return null;
             if (values.assigned_to === null || values.assigned_to === '') {
                 values.assigned_to = null;
@@ -178,6 +187,13 @@ const ENTITIES = {
                 logDeviceChanges,
             } = require('../tasks/utils/logging');
             await logDeviceChanges(row, previous, userId, values, clocks);
+            if (previous) {
+                const {
+                    placementOf,
+                    moveSubtasksWithParent,
+                } = require('../tasks/operations/subtasks');
+                await moveSubtasksWithParent(row, placementOf(previous));
+            }
             if (!previous || !('due_date' in values)) return;
             await logDeviceDueChange(
                 row,
