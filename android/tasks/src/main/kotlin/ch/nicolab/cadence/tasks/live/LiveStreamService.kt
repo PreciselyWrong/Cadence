@@ -31,6 +31,7 @@ import ch.nicolab.cadence.tasks.plugins.PluginsStore
 import ch.nicolab.cadence.tasks.plugins.pluginsClient
 import ch.nicolab.cadence.tasks.reminder.TaskReminderScheduler
 import ch.nicolab.cadence.tasks.sync.ServerSession
+import ch.nicolab.cadence.tasks.sync.SyncScheduler
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -183,6 +184,7 @@ class LiveStreamService : Service() {
         val store = LiveStreamStore.of(this)
         val notifier = LiveNotifier(this, store)
         var wait: Long? = null
+        var connectedBefore = false
         while (scope.isActive) {
             val session = currentServerSession(this)
             if (session == null || !store.enabled()) {
@@ -190,20 +192,21 @@ class LiveStreamService : Service() {
                 return
             }
             val reached = try {
-                listen(session, notifier)
+                listen(session, notifier, reconnected = connectedBefore)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Log.i(TAG, "Live stream dropped", error)
                 false
             }
+            if (reached) connectedBefore = true
             wait = if (reached) Reconnect.FIRST_MS else Reconnect.next(wait)
             delay(wait)
         }
     }
 
     /** Vrai si le serveur a répondu `ready` : la pause suivante repart de 5 s. */
-    private suspend fun listen(session: ServerSession, notifier: LiveNotifier): Boolean {
+    private suspend fun listen(session: ServerSession, notifier: LiveNotifier, reconnected: Boolean): Boolean {
         var reached = false
         val http = (URL(session.baseUrl.trimEnd('/') + STREAM_PATH).openConnection() as HttpURLConnection).apply {
             connectTimeout = CONNECT_TIMEOUT_MS
@@ -223,6 +226,8 @@ class LiveStreamService : Service() {
                     val line = reader.readLine() ?: break
                     val event = parser.feed(line) ?: continue
                     if (event.event == READY) reached = true
+                    // Coché sur le PC ou par un agent : la synchro ramène le changement tout de suite.
+                    if (LiveChange.wantsSync(event, reconnected)) SyncScheduler.requestNow(this)
                     // Bandeau des messages non lus : relu à la connexion et à chaque notification, routée ou non.
                     if (event.event == READY || event.event == LiveNotification.EVENT || event.event == LiveRead.EVENT) AgentInbox.refresh(this)
                     // Lue, rejetée ou supprimée ailleurs (autre client, page du plugin) : la notification part.

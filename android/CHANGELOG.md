@@ -1,3 +1,7 @@
+## [1.50.3] : 15 décembre 2026
+
+- Une tâche cochée, ajoutée ou déplacée sur le PC ou par un agent arrive sur le téléphone en quelques secondes, sans attendre la synchro suivante (avec « Notifications instantanées des agents » activé, comme par défaut).
+
 ## [1.50.2] : 9 décembre 2026
 
 - Statistiques alcool comptées en verres : verres par semaine, journées à 1-2, 3-4 et 5 verres et plus, comparaison avec la période précédente, calendrier teinté selon le nombre de verres.

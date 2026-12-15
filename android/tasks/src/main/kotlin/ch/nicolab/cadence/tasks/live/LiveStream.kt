@@ -155,6 +155,18 @@ object LiveRead {
     }
 }
 
+/**
+ * Event `changed` : des données du compte ont changé ailleurs (web, PC, agent), après validation côté serveur. Le
+ * téléphone lance alors une synchro, et aussi à une reconnexion, pour rattraper ce qui a été manqué pendant la coupure.
+ */
+object LiveChange {
+    const val EVENT = "changed"
+    private const val READY = "ready"
+
+    fun wantsSync(event: SseEvent, reconnected: Boolean): Boolean =
+        event.event == EVENT || (event.event == READY && reconnected)
+}
+
 /** Les deux canaux des messages d'agents. */
 enum class AgentChannel { DECIDE, INFO }
 

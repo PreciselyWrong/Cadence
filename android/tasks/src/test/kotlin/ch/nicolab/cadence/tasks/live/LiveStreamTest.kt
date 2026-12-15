@@ -158,6 +158,20 @@ class AgentStyleTest {
     }
 }
 
+class LiveChangeTest {
+    @Test
+    fun dataChangedElsewhereAsksForASync() {
+        assertTrue(LiveChange.wantsSync(SseEvent("changed", null, """{"entities":["task"]}"""), reconnected = false))
+        assertFalse(LiveChange.wantsSync(SseEvent("notification", "n1", "{}"), reconnected = true))
+    }
+
+    @Test
+    fun aReconnectCatchesUpOnWhatWasMissed() {
+        assertFalse(LiveChange.wantsSync(SseEvent("ready", null, "{}"), reconnected = false))
+        assertTrue(LiveChange.wantsSync(SseEvent("ready", null, "{}"), reconnected = true))
+    }
+}
+
 class AgentBurstTest {
     @Test
     fun aBurstRingsOnce() {

@@ -93,7 +93,7 @@ The web bell and Android's Notifications screen only show what an agent is waiti
 
 ### Instant agent notifications (Android)
 
-Réglages › Notifications › **Notifications instantanées des agents** (Instant agent notifications; on by default) keeps the phone connected to the server to show agent messages right away; a permanent notification indicates it and can be hidden. If Android cuts the connection while asleep, messages arrive on wake-up: the **Ne pas optimiser la batterie** (Do not optimize battery) option avoids this.
+Réglages › Notifications › **Notifications instantanées des agents** (Instant agent notifications; on by default) keeps the phone connected to the server to show agent messages right away; a permanent notification indicates it and can be hidden. If Android cuts the connection while asleep, messages arrive on wake-up: the **Ne pas optimiser la batterie** (Do not optimize battery) option avoids this. The same connection brings changes made elsewhere right away: a task checked on the computer or by an agent shows on the phone within seconds, without waiting for the next sync.
 
 ## Apprise
 
