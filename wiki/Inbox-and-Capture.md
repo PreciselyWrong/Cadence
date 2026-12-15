@@ -22,7 +22,7 @@ There are **three kinds of things** to keep in mind:
 
 ## Where the inbox is
 
-On the web, **there is no longer an Inbox page** since 13 November 2026: the inbox is the **left column of Plan** (`g` then `u`). This column first lists the **tasks to sort**, then the open ideas. The `/inbox` address redirects to Plan. A system share opens the Add box prefilled. The column checks for new items **every 15 seconds** (a message flags those coming from Telegram).
+On the web, **there is no longer an Inbox page** since 13 November 2026: the inbox is the **left column of Plan** (`g` then `u`). This column first lists the **tasks to sort**, then the open ideas. The `/inbox` address redirects to Plan. A system share opens the Add box prefilled. The column updates **within seconds** when an idea or a task to sort is added or handled elsewhere (phone, Telegram, an agent), and checks again every 15 seconds as a fallback (a message flags items coming from Telegram).
 
 ![Plan: the inbox is the left column](images/inbox.png)
 
@@ -215,7 +215,7 @@ The Firefox add-on creates a task for the open page: the toolbar button (or `Alt
 
 ## From Telegram
 
-Telegram is **off by default**: the administrator must enable `TELEGRAM_ENABLED=true`. Then, Profile › Integrations › Telegram lets you paste the token of a bot created with Telegram's official assistant. Each message sent to the bot creates an idea with the "telegram" origin, visible within about 15 seconds, with an announcement message. The token is encrypted on the server and never sent back to the browser: the screen shows `••••••••` and its last four characters, with a "Clear" button. See also [Notifications and Reminders](Notifications-and-Reminders).
+Telegram is **off by default**: the administrator must enable `TELEGRAM_ENABLED=true`. Then, Profile › Integrations › Telegram lets you paste the token of a bot created with Telegram's official assistant. Each message sent to the bot creates an idea with the "telegram" origin, visible within a few seconds, with an announcement message. The token is encrypted on the server and never sent back to the browser: the screen shows `••••••••` and its last four characters, with a "Clear" button. See also [Notifications and Reminders](Notifications-and-Reminders).
 
 ## Special cases
 

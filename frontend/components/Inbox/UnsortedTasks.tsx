@@ -13,6 +13,7 @@ import {
     useTaskDeletedEvent,
     useTaskUpdatedEvent,
 } from '../../hooks/useTaskUpdatedEvent';
+import { watchDataChanges } from '../../utils/liveUpdates';
 
 const chip =
     'h-7 rounded-lg px-2.5 text-xs font-medium text-surface-on ring-1 ring-inset ring-outline-variant hover:bg-surface-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-50 max-sm:min-h-[44px]';
@@ -45,6 +46,9 @@ const UnsortedTasks: React.FC<{ reloadKey?: number }> = ({ reloadKey = 0 }) => {
     useEffect(() => {
         load();
     }, [load, reloadKey]);
+
+    // Sorted on the phone or by an agent: the list follows.
+    useEffect(() => watchDataChanges(() => void load()), [load]);
 
     // Changes and deletes made from the menu reload the list.
     useTaskUpdatedEvent(() => void load());

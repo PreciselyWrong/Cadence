@@ -103,6 +103,14 @@ jest.mock('../../../utils/notesService', () => ({
     createNote: jest.fn(),
 }));
 
+const mockLive: { onChange?: () => void } = {};
+jest.mock('../../../utils/liveUpdates', () => ({
+    watchDataChanges: (onChange: () => void) => {
+        mockLive.onChange = onChange;
+        return () => {};
+    },
+}));
+
 jest.mock('../../../utils/goalsService', () => ({
     fetchGoals: jest.fn().mockResolvedValue([]),
 }));
@@ -182,6 +190,20 @@ const listedNames = () =>
     ).map((li) => li.textContent);
 
 describe('ProjectDetails task pane updates', () => {
+    beforeEach(() => jest.clearAllMocks());
+
+    it('reads the project again when a task changed on another device', async () => {
+        await renderWithTasks();
+        (fetchProjectBySlug as jest.Mock).mockResolvedValue({
+            ...baseProject,
+            tasks: [taskB],
+        });
+
+        act(() => mockLive.onChange?.());
+
+        await waitFor(() => expect(listedNames()).toEqual(['Task B']));
+    });
+
     it('replaces an edited task in the list without reloading', async () => {
         await renderWithTasks();
 

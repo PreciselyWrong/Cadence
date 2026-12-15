@@ -74,6 +74,7 @@ import { flattenProjectTree } from '../utils/projectTree';
 import OverflowMenu from './Shared/OverflowMenu';
 import SkeletonRows from './Shared/SkeletonRows';
 import { isProjectInStash, isProjectLive } from '../utils/projectStatus';
+import { watchDataChanges } from '../utils/liveUpdates';
 
 // Custom order: projects without a position (new ones) come first, newest
 // first, then the rest by the position the user dragged them to.
@@ -418,6 +419,17 @@ const Projects: React.FC = () => {
             document.removeEventListener('keydown', handleEscapeKey);
         };
     }, [activeDropdown]);
+
+    // Projects changed on the phone, by an agent or in another window.
+    useEffect(
+        () =>
+            watchDataChanges(() => {
+                fetchProjects('all', '')
+                    .then(setProjects)
+                    .catch(() => undefined);
+            }),
+        [setProjects]
+    );
 
     // Persist sort order to localStorage
     useEffect(() => {

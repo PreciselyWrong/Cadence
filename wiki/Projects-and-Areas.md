@@ -37,6 +37,8 @@ In the interface, a zone is called an **Area** ("Areas" in the sidebar); Android
 
 ## A project's views
 
+A project page, and the Projects list, stay current on their own: a task added, checked or moved on the phone, by an agent or in another window shows up within seconds, without reloading. While you are typing in a field, the update waits until you leave it, so nothing you are writing is lost.
+
 A project page has tabs above its tasks: **Tasks** (the list), **Outline**, **Board**, **Timeline**, and in the Minimal interface a **Calendar** tab (the month, by due date, drag to change the date). Your choice is remembered, per project in Minimal.
 
 ![Project timeline](images/project-timeline.png)

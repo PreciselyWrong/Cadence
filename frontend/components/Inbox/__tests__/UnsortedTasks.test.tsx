@@ -26,6 +26,14 @@ jest.mock('../../../utils/reviewService', () => ({
     decideTask: jest.fn(),
 }));
 
+const mockLive: { onChange?: () => void } = {};
+jest.mock('../../../utils/liveUpdates', () => ({
+    watchDataChanges: (onChange: () => void) => {
+        mockLive.onChange = onChange;
+        return () => {};
+    },
+}));
+
 const TASKS = [
     {
         uid: 't-filed',
@@ -53,6 +61,20 @@ describe('UnsortedTasks', () => {
         expect(fetchTasks).toHaveBeenCalledWith('?type=unsorted');
         expect(screen.getAllByRole('group', { name: 'Quand ?' })).toHaveLength(
             1
+        );
+    });
+
+    it('reads the list again when tasks changed on another device', async () => {
+        render(<UnsortedTasks />);
+        await screen.findByText('Cours de kick-boxing');
+        (fetchTasks as jest.Mock).mockResolvedValue({ tasks: [TASKS[1]] });
+
+        mockLive.onChange?.();
+
+        await waitFor(() =>
+            expect(
+                screen.queryByText('Cours de kick-boxing')
+            ).not.toBeInTheDocument()
         );
     });
 

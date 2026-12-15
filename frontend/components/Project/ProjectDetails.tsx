@@ -74,10 +74,7 @@ import { useProjectPages } from './useProjectPages';
 import ProjectTimeline from './Timeline/ProjectTimeline';
 import ProjectOutline from './ProjectOutline';
 import ProjectControlBoard from './Board/ProjectControlBoard';
-import {
-    ProjectBoardConfig,
-    defaultBoardConfig,
-} from './Board/boardModel';
+import { ProjectBoardConfig, defaultBoardConfig } from './Board/boardModel';
 import {
     loadRemoteBoardConfig,
     readLocalBoardConfig,
@@ -107,6 +104,7 @@ import { useTaskPane } from '../../contexts/TaskPaneContext';
 import Segmented from '../Shared/ui/Segmented';
 import PageShell, { PAGE_GUTTER } from '../Shared/ui/PageShell';
 import { comparePinnedTasks } from '../../utils/taskPin';
+import { watchDataChanges } from '../../utils/liveUpdates';
 
 type ProjectViewTab = 'tasks' | 'outline' | 'timeline' | 'board' | 'calendar';
 
@@ -335,6 +333,8 @@ const ProjectDetails: React.FC = () => {
             }),
         []
     );
+    // Changed on the phone, by an agent or in another window.
+    useEffect(() => watchDataChanges(() => setReloadKey((key) => key + 1)), []);
 
     useEffect(() => {
         if (!uidSlug) return;
@@ -1233,7 +1233,9 @@ const ProjectDetails: React.FC = () => {
                                             </span>
                                             {!!subProject.open_tasks_count && (
                                                 <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                                                    {subProject.open_tasks_count}
+                                                    {
+                                                        subProject.open_tasks_count
+                                                    }
                                                 </span>
                                             )}
                                             <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-400" />
