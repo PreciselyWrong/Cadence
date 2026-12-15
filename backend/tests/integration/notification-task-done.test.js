@@ -1,6 +1,8 @@
 process.env.CADENCE_SESSION_SECRET =
     process.env.CADENCE_SESSION_SECRET || 'task-done-test-session-secret';
 
+const request = require('supertest');
+const app = require('../../app');
 const { Notification, Task, sequelize } = require('../../models');
 const stream = require('../../utils/notificationStream');
 const { createTestUser } = require('../helpers/testUtils');
@@ -99,5 +101,35 @@ describe('a completed task closes its reminders', () => {
         await task.update({ name: 'Pay the bill today' });
 
         expect(read).toEqual([]);
+    });
+
+    it('closes the reminder of a recurring task completed through the API', async () => {
+        const daily = await Task.create({
+            name: 'Water the plants',
+            user_id: user.id,
+            recurrence_type: 'daily',
+            recurrence_interval: 1,
+            due_date: new Date(),
+        });
+        const dailyReminder = await Notification.create({
+            user_id: user.id,
+            title: 'Reminder',
+            sources: ['desktop'],
+            type: 'reminder',
+            data: { taskUid: daily.uid, reason: 'task_reminder' },
+            sent_at: new Date(),
+        });
+        const agent = request.agent(app);
+        await agent
+            .post('/api/login')
+            .send({ email: user.email, password: 'password123' });
+
+        const res = await agent
+            .patch(`/api/task/${daily.uid}`)
+            .send({ status: Task.STATUS.DONE });
+
+        expect(res.status).toBe(200);
+        expect(await unreadUids()).not.toContain(dailyReminder.uid);
+        expect(read).toContain(dailyReminder.uid);
     });
 });

@@ -788,6 +788,7 @@ require('../modules/projects/nextAction').install({ Task, Project });
 require('../modules/tasks/completionReminders').install({
     Task,
     Notification,
+    RecurringCompletion,
 });
 
 // A one-off task whose due date moves later leaves the plans before it.
