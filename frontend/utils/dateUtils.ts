@@ -103,6 +103,12 @@ export const getUserTimezone = (): string => {
     return userTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 };
 
+// Today as YYYY-MM-DD in the user's timezone.
+export const todayInUserTimezone = (): string =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: getUserTimezone() }).format(
+        new Date()
+    );
+
 export const convertToUserTimezone = (date: Date | number): Date => {
     const timezone = getUserTimezone();
     return toZonedTime(date, timezone);

@@ -27,7 +27,6 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { addDays, format, nextMonday, parseISO } from 'date-fns';
 import { Task } from '../../entities/Task';
 import { isTaskDone } from '../../constants/taskStatus';
-import { getUserTimezone } from '../../utils/dateUtils';
 import { useTaskPane } from '../../contexts/TaskPaneContext';
 import { useIsNarrow } from '../../hooks/useIsNarrow';
 import { fetchDay } from '../../utils/dayService';
@@ -74,6 +73,7 @@ import {
     lateTasks,
 } from './dayModel';
 import { useDay } from './useDay';
+import { useToday } from '../../hooks/useToday';
 import DayList from './DayList';
 import TaskLine from './TaskLine';
 import PickRow from './PickRow';
@@ -93,11 +93,6 @@ import DayCalendar, {
 import PluginActions from '../Plugins/PluginActions';
 import ProposalButton from '../Proposals/ProposalButton';
 import { useProposalChanged } from '../Proposals/useProposalChanged';
-
-const todayString = () =>
-    new Intl.DateTimeFormat('en-CA', { timeZone: getUserTimezone() }).format(
-        new Date()
-    );
 
 const readOpen = (): boolean => {
     try {
@@ -165,7 +160,7 @@ const TodayView: React.FC = () => {
 const NewToday: React.FC = () => {
     const { t, i18n } = useTranslation();
     const [params, setParams] = useSearchParams();
-    const today = todayString();
+    const today = useToday();
     const tomorrowOfToday = format(addDays(parseISO(today), 1), 'yyyy-MM-dd');
     // `?date=tomorrow` (the sidebar's Tomorrow) means the day after today.
     const asked = params.get('date');

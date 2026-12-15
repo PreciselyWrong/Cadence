@@ -6,7 +6,7 @@ Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork
 Branche: `main`, poussée, en prod en Cadence 2026.12.09.2 (image `284f24d73`, version servie vérifiée) et Android 1.50.2 sur NicoApps | Arbre: `AGENTS.md` modifié, non commité, sans rapport
 Tests: backend (config, auth, IA, hosted, habits : 236), frontend Habits + `alcoholStats` (53) et Android (domaine + alcool app : 487) verts, ESLint et build verts (2026-12-09)
 Bloqueur: aucun
-Prochaine action: aucune en cours ; voir Next
+Prochaine action: mise en prod du rafraîchissement en direct de Aujourd'hui (commité, non publié) ; voir Next
 
 ## Now
 
@@ -17,6 +17,8 @@ Prochaine action: aucune en cours ; voir Next
 - [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
 - [x] Changelog de la prochaine mise en prod : les variables `TUDUDI_*` ne sont plus lues (compose Unraid vérifié le 2026-12-09 : aucune `TUDUDI_*`) #infra
 - [x] Android : publier les statistiques alcool pondérées (`cd3dd9cb0`) : Android 1.50.2 sur NicoApps le 2026-12-09 (tag `android-v1.50.2`) #android
+- [ ] Android : lancer une synchro sur l'événement `changed` du flux live (parité avec le web : coché sur le PC, visible tout de suite sur le téléphone) #android
+- [ ] Web : brancher `watchDataChanges` sur les autres pages (Inbox, projets, À venir) ; seule Aujourd'hui se rafraîchit en direct #web
 - [ ] Wiki : capture « propositions » (la proposition de semaine ne s'affiche qu'avec un agent IA, absent du compte de démo) #doc
 - [ ] Installer le client Linux RPM et configurer le raccourci KDE #humain
 - [ ] Configurer Hermès capture et le classement IA en prod (`docs/41-auto-classify.md`) #humain #infra

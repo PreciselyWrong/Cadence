@@ -89,7 +89,7 @@ The tray process listens to the server (a live stream, with a fallback poll ever
 
 ### Other details
 
-- **Reload**: F5, Ctrl+R and Ctrl+Shift+R reload the window (the WebKit engine has no default shortcut).
+- **Reload**: F5, Ctrl+R and Ctrl+Shift+R reload the window (the WebKit engine has no default shortcut). It is rarely needed: Today updates on its own when something changes on another device, and moves on to the new day at midnight.
 - **External links**: a link to another site, `mailto:` or `tel:` opens in the default desktop application; other schemes (`file:`, `javascript:`) are ignored for safety. Signing in through another provider (OIDC, Google) works.
 - The texts of the local screens (Settings and quick add) exist in French and English only, not in the web's 26 languages.
 - If two windows are open at the same time (main window and quick add), memory rises (about 430 MB for the main window) and falls again when they close.

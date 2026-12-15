@@ -24,6 +24,7 @@ import {
 } from '../../hooks/useTaskUpdatedEvent';
 import { onCaptureSaved } from '../../utils/captureUi';
 import { useStore } from '../../store/useStore';
+import { watchDataChanges } from '../../utils/liveUpdates';
 import { applyOpsLocally, tasksOf, toPlanInput } from './dayModel';
 
 const isRecurring = (task: Task) =>
@@ -110,14 +111,8 @@ export const useDay = (date: string | undefined) => {
         return () => window.clearInterval(timer);
     }, [day?.is_today]);
 
-    useEffect(() => {
-        const onVisible = () => {
-            if (document.visibilityState === 'visible') void reload();
-        };
-        document.addEventListener('visibilitychange', onVisible);
-        return () =>
-            document.removeEventListener('visibilitychange', onVisible);
-    }, [reload]);
+    // Done on the phone, by an agent, or in another window: read the day again.
+    useEffect(() => watchDataChanges(() => void reload()), [reload]);
 
     // A save in the task pane: patch the task in place, then refresh the day
     // quietly (its due date may have moved it in or out).

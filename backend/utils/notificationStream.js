@@ -7,7 +7,10 @@
 
 const LIVE_SOURCES = ['desktop', 'mobile'];
 
-const listeners = new Map(); // userId -> Set<{ onNotification, onRead }>
+const listeners = new Map(); // userId -> Set<{ onNotification, onRead, onChange }>
+// A burst of writes (a phone sync, a bulk edit) becomes one `changed` event.
+const CHANGE_COALESCE_MS = 250;
+const pendingChanges = new Map(); // userId -> Set<entity>
 // Called when the person (not the plugin that sent it) reads, dismisses or
 // marks all read: plugins mark their own copy read (docs/46-plugins.md).
 const readHooks = new Set();
@@ -25,8 +28,13 @@ function serialize(notification) {
     };
 }
 
-function subscribe(userId, onNotification, onRead = () => {}) {
-    const listener = { onNotification, onRead };
+function subscribe(
+    userId,
+    onNotification,
+    onRead = () => {},
+    onChange = () => {}
+) {
+    const listener = { onNotification, onRead, onChange };
     if (!listeners.has(userId)) listeners.set(userId, new Set());
     listeners.get(userId).add(listener);
     return () => {
@@ -81,9 +89,36 @@ function publish(notification) {
     }
 }
 
+function flushChanges(userId) {
+    const entities = [...(pendingChanges.get(userId) || [])].sort();
+    pendingChanges.delete(userId);
+    for (const listener of [...(listeners.get(userId) || [])]) {
+        try {
+            listener.onChange({ entities });
+        } catch {
+            // A broken client must not stop the others.
+        }
+    }
+}
+
+// Data the user sees changed (any device, the API, an agent): open windows
+// read it again instead of waiting for a reload. Called by the sync journal,
+// which every synced write goes through, once the write is committed.
+function publishChange(userId, entity) {
+    if (!listeners.has(userId)) return;
+    const pending = pendingChanges.get(userId);
+    if (pending) {
+        pending.add(entity);
+        return;
+    }
+    pendingChanges.set(userId, new Set([entity]));
+    setTimeout(() => flushChanges(userId), CHANGE_COALESCE_MS).unref?.();
+}
+
 module.exports = {
     subscribe,
     publish,
+    publishChange,
     publishRead,
     onUserRead,
     serialize,

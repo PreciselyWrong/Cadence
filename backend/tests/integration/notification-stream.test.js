@@ -4,7 +4,7 @@ process.env.CADENCE_SESSION_SECRET =
 const http = require('http');
 const request = require('supertest');
 const app = require('../../app');
-const { Notification, User } = require('../../models');
+const { Notification, Task, User, sequelize } = require('../../models');
 const stream = require('../../utils/notificationStream');
 const { createTestUser } = require('../helpers/testUtils');
 
@@ -113,6 +113,56 @@ describe('notification stream', () => {
                     'uid',
                 ].sort()
             );
+        });
+    });
+
+    describe('data changes', () => {
+        const settle = () => new Promise((r) => setTimeout(r, 600));
+
+        it('tells the owner, once and after commit, which kinds of data changed', async () => {
+            const mine = [];
+            const theirs = [];
+            const off1 = stream.subscribe(
+                user.id,
+                () => {},
+                () => {},
+                (c) => mine.push(c)
+            );
+            const off2 = stream.subscribe(
+                other.id,
+                () => {},
+                () => {},
+                (c) => theirs.push(c)
+            );
+            const task = await Task.create({ name: 'A', user_id: user.id });
+            await task.update({ status: 2 });
+            await settle();
+            off1();
+            off2();
+            expect(mine).toEqual([{ entities: ['task'] }]);
+            expect(theirs).toEqual([]);
+        });
+
+        it('says nothing for a write that is rolled back', async () => {
+            const seen = [];
+            const off = stream.subscribe(
+                user.id,
+                () => {},
+                () => {},
+                (c) => seen.push(c)
+            );
+            await sequelize
+                .transaction(async (transaction) => {
+                    await Task.create(
+                        { name: 'Gone', user_id: user.id },
+                        { transaction }
+                    );
+                    throw new Error('rollback');
+                })
+                .catch(() => {});
+            await settle();
+            off();
+            expect(seen).toEqual([]);
         });
     });
 

@@ -12,6 +12,7 @@ import {
     fetchRows,
 } from '../../utils/cadenceHabitsService';
 import { useToast } from '../Shared/ToastContext';
+import { watchDataChanges } from '../../utils/liveUpdates';
 import { dayHabits, habitMarks, oneTapAmount } from './dayHabits';
 
 /**
@@ -47,6 +48,8 @@ export const useDayHabits = (date: string, enabled: boolean) => {
     useEffect(() => {
         void load();
     }, [load]);
+
+    useEffect(() => watchDataChanges(() => void load()), [load]);
 
     const { open, done } = useMemo(() => dayHabits(habits), [habits]);
 

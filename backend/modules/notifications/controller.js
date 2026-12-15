@@ -17,7 +17,8 @@ function requireUserId(req) {
 
 const notificationsController = {
     // Server-sent events: one `notification` event per notification released
-    // for the desktop or the phone. A comment every 25 s keeps proxies and
+    // for the desktop or the phone, and `changed` when the user's data changed
+    // anywhere, so open web windows refresh. A comment every 25 s keeps proxies and
     // the phone's radio from closing an idle connection.
     stream(req, res) {
         const userId = requireUserId(req);
@@ -40,6 +41,11 @@ const notificationsController = {
             (event) => {
                 res.write(
                     `event: notification_read\ndata: ${JSON.stringify(event)}\n\n`
+                );
+            },
+            (change) => {
+                res.write(
+                    `event: changed\ndata: ${JSON.stringify(change)}\n\n`
                 );
             }
         );

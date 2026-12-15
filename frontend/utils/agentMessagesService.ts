@@ -1,5 +1,6 @@
 import { getApiPath } from '../config/paths';
 import { fetchWithCsrf } from './csrfService';
+import { onLiveEvent } from './liveUpdates';
 
 // Unread messages that plugins (Hermes agents) sent as notifications:
 // the source of the "unread agent message" banner (docs/46-plugins.md).
@@ -57,17 +58,13 @@ export async function markAgentMessageRead(uid: string): Promise<void> {
     );
 }
 
-// Calls `onEvent` for each live notification; reconnects on its own
-// (EventSource). Returns a function that closes the stream.
+// Calls `onEvent` for each live notification: a new message, or one read
+// elsewhere (phone, bell, plugin page). Returns a function that stops it.
 export function watchNotificationStream(onEvent: () => void): () => void {
-    if (typeof window === 'undefined' || !('EventSource' in window)) {
-        return () => {};
-    }
-    const source = new EventSource(getApiPath('notifications/stream'), {
-        withCredentials: true,
-    });
-    // A new message, or one read elsewhere (phone, bell, plugin page).
-    source.addEventListener('notification', onEvent);
-    source.addEventListener('notification_read', onEvent);
-    return () => source.close();
+    const offNew = onLiveEvent('notification', onEvent);
+    const offRead = onLiveEvent('notification_read', onEvent);
+    return () => {
+        offNew();
+        offRead();
+    };
 }

@@ -14,16 +14,23 @@ const {
     takeCreateUid,
 } = require('./context');
 const { withJournalOrder } = require('../../utils/db-dialect');
+const notificationStream = require('../../utils/notificationStream');
 
 // Every journal row goes through here, so ids reach readers in commit order
-// on every engine (see db-dialect.withJournalOrder).
-function append(SyncChange, values, transaction) {
-    return withJournalOrder(
+// on every engine (see db-dialect.withJournalOrder). Open windows hear of the
+// change once it is committed, never for a write that is rolled back.
+async function append(SyncChange, values, transaction) {
+    const row = await withJournalOrder(
         SyncChange.sequelize,
         values.user_id,
         transaction,
         (t) => SyncChange.create(values, { transaction: t })
     );
+    const announce = () =>
+        notificationStream.publishChange(values.user_id, values.entity);
+    if (transaction) transaction.afterCommit(announce);
+    else announce();
+    return row;
 }
 
 function syncedKeys(entity) {
