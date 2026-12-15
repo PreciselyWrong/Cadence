@@ -663,6 +663,8 @@ class ProjectsService {
             order: [
                 ['order', 'ASC'],
                 ['created_at', 'DESC'],
+                // Tasks created together share created_at: keep their order stable.
+                ['id', 'ASC'],
             ],
         });
 

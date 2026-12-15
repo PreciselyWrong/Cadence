@@ -18,6 +18,8 @@ describe('proposals › career', () => {
     let emit;
     let today;
 
+    // An offer still open: an expired one falls back to a later due date.
+    const offerExpiry = moment.utc().add(30, 'days').format('YYYY-MM-DD');
     const payload = (fields = {}) => ({
         headline: 'Point emploi',
         subtitle: 'Une offre et une relance cette semaine',
@@ -38,7 +40,7 @@ describe('proposals › career', () => {
                 company: 'Acme',
                 location: 'Lausanne',
                 url: 'https://jobs.example.com/acme',
-                expires: '2026-12-01',
+                expires: offerExpiry,
                 fit: 'Node et SQL',
                 source: 'jobseeka',
             },
@@ -138,7 +140,7 @@ describe('proposals › career', () => {
         const [task] = await tasksNamed('Postuler : Dev back-end — Acme');
         expect(task.source_url).toBe('https://jobs.example.com/acme');
         expect(task.source).toBe('mcp');
-        expect(dayOf(task)).toBe('2026-12-01');
+        expect(dayOf(task)).toBe(offerExpiry);
         expect(task.note).toBe('Node et SQL\nLausanne');
     });
 
