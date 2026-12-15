@@ -84,6 +84,7 @@ The tray process listens to the server (a live stream, with a fallback poll ever
 - A click on the notification (or **Ouvrir**) opens the main window **on the task**, or redirects the already open window.
 - **Terminé** ticks the task directly from the notification, with an anti-duplicate key (sent again as is on a new attempt, and not sent again if the server refuses).
 - **+10 min** pushes the reminder back by ten minutes, locally.
+- A reminder **disappears when its task is completed elsewhere**: marked done on your phone, in the web app, through the API or by an agent, the notification is closed on this computer too.
 - Three buttons at most, because GNOME shows no more.
 - In the client's web interface, the **bell disappears**: native notifications replace it. Profile › Notifications shows a "**Notifications of this app**" card (with a test button for the Desktop channel) in place of the browser notification card. Choose the types in the "Desktop" column.
 

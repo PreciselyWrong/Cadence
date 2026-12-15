@@ -784,6 +784,12 @@ require('../modules/sync/journal').install({
 
 require('../modules/projects/nextAction').install({ Task, Project });
 
+// A task done on any client closes the reminders it sent.
+require('../modules/tasks/completionReminders').install({
+    Task,
+    Notification,
+});
+
 // A one-off task whose due date moves later leaves the plans before it.
 require('../modules/daily-plan/leaveOnMove').install({
     Task,
