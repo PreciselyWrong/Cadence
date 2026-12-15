@@ -4,6 +4,11 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.15.2
+
+- **Un rappel disparaît quand sa tâche est terminée ailleurs** : terminée sur le téléphone, le web, l'API ou par un agent (occurrence d'une tâche récurrente comprise, faite ou sautée), la notification de rappel se ferme sur le PC et sur le téléphone.
+- Publication d'Android 1.50.3 : une modification faite sur le PC ou par un agent arrive sur le téléphone en quelques secondes.
+
 ## 2026.12.15
 
 - **Aujourd'hui se met à jour en direct** : une tâche cochée, ajoutée ou déplacée sur le téléphone, par un agent ou dans une autre fenêtre apparaît en quelques secondes sans recharger (nouvel événement `changed` du flux live) ; la page relit aussi le jour quand sa fenêtre reprend le focus, et une fenêtre laissée ouverte la nuit passe au nouveau jour à minuit. Corrige surtout le client Linux, dont la fenêtre ne se cache jamais.
