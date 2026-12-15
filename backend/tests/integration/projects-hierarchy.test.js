@@ -298,11 +298,16 @@ describe('Sub-projects (projects.parent_project_id)', () => {
             expect(alpha.completion_percentage).toBe(50);
             expect(alpha.handoff_state.next_action).toBe('ship phase 1');
 
-            expect(res.body.tasks.map((t) => t.name)).toEqual([
-                'Open task',
+            // Order follows created_at, which ties or not depending on timing.
+            expect(res.body.tasks.map((t) => t.name).sort()).toEqual([
                 'Grandchild task',
+                'Open task',
             ]);
-            expect(res.body.tasks[0].project_uid).toBe(child.uid);
+            const byName = Object.fromEntries(
+                res.body.tasks.map((t) => [t.name, t])
+            );
+            expect(byName['Open task'].project_uid).toBe(child.uid);
+            expect(byName['Grandchild task'].project_uid).toBe(grandchild.uid);
 
             const withDone = await agent.get(
                 `/api/project/${dev.uid}/board-tree?include_completed=1`
