@@ -4,6 +4,10 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.15.4
+
+- **Plan se met à jour en direct** : une tâche ajoutée, cochée ou déplacée sur le téléphone, par un agent ou dans une autre fenêtre apparaît dans sa colonne en quelques secondes (un changement reçu pendant un glisser-déposer attend le dépôt) ; un Plan laissé ouvert la nuit passe au nouveau jour à minuit.
+
 ## 2026.12.15.3
 
 - **Inbox et projets se mettent à jour en direct** : la colonne Inbox de Plan, les tâches à trier, la page d'un projet et la liste des projets montrent en quelques secondes ce qui a changé sur le téléphone, par un agent ou dans une autre fenêtre. Une mise à jour attend que le champ en cours de saisie soit quitté, pour ne rien effacer.
