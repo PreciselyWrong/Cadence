@@ -169,6 +169,8 @@ The "⋯" menu of Today keeps the **"Previous Today page"** entry during the mig
 
 **Plan** (sidebar or `g` then `u`) is a Todoist-style board: on the left everything that has no day yet, in the middle **one column per day** over two weeks, then a calendar on the right. A two-position switch toggles between **"Days"** and **"Horizons"**. Plan's writes touch the **plan**, never the due date (except choices explicitly about the date, as in the panel).
 
+The board stays current on its own: a task added, checked or moved on the phone, by an agent or in another window shows up in its column within seconds (a change that arrives while you drag a card waits for the drop), and a board left open overnight moves on to the new day at midnight.
+
 ### The days board
 
 - Each column shows the day, its date and, **only when something is planned**, the number of cards, the load ("2 h 30 / 10 h", in red beyond) and the "Done" bar. An empty day stays blank.

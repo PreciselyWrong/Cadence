@@ -136,6 +136,14 @@ jest.mock('../../Inbox/TriageEntry', () => ({
     __esModule: true,
     default: () => null,
 }));
+const mockLiveHandlers = new Set<() => void>();
+jest.mock('../../../utils/liveUpdates', () => ({
+    watchDataChanges: (onChange: () => void) => {
+        mockLiveHandlers.add(onChange);
+        return () => mockLiveHandlers.delete(onChange);
+    },
+    watchDayChange: () => () => {},
+}));
 jest.mock('../../../utils/inboxService', () => ({
     loadInboxItemsToStore: jest.fn(async () => undefined),
     processInboxItemWithStore: jest.fn(async () => ({})),
@@ -404,6 +412,17 @@ describe('UpcomingBoard', () => {
                 undone: false,
             });
         });
+        await waitFor(() =>
+            expect(mockFetchDay.mock.calls.length).toBeGreaterThan(calls)
+        );
+    });
+
+    it('reloads the days when data changed on another device', async () => {
+        renderBoard();
+        await screen.findAllByTestId('upcoming-column');
+        await settle();
+        const calls = mockFetchDay.mock.calls.length;
+        act(() => mockLiveHandlers.forEach((handler) => handler()));
         await waitFor(() =>
             expect(mockFetchDay.mock.calls.length).toBeGreaterThan(calls)
         );

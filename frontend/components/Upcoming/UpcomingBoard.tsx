@@ -84,6 +84,8 @@ import DayCalendar, {
 import { useIsNarrow } from '../../hooks/useIsNarrow';
 import { parseQuickAdd } from '../../utils/quickAddParse';
 import { onCaptureSaved } from '../../utils/captureUi';
+import { watchDataChanges } from '../../utils/liveUpdates';
+import { useToday } from '../../hooks/useToday';
 import {
     useCalendarEvents,
     useDays,
@@ -433,6 +435,8 @@ const UpcomingBoard: React.FC = () => {
     const projects = useStore((state) => state.projectsStore.projects);
     const tags = useStore((state) => state.tagsStore.tags);
     const timezone = getUserTimezone();
+    // Re-renders at midnight so a board left open moves on to the new day.
+    useToday();
     const today = dayString(new Date(), timezone);
     const tomorrow = shiftDay(today, 1);
     const locale = intlLocale(i18n.language);
@@ -771,6 +775,25 @@ const UpcomingBoard: React.FC = () => {
     // A task saved from the capture box may land on any day or horizon
     // (« demain », a date): read the board again.
     useEffect(() => onCaptureSaved(() => void reload()), [reload]);
+    // Changed on the phone, by an agent or in another window. A change seen
+    // mid-drag waits for the drop: reloading would pull the card away.
+    const missedWhileDragging = useRef(false);
+    useEffect(
+        () =>
+            watchDataChanges(() => {
+                if (draggingRef.current) {
+                    missedWhileDragging.current = true;
+                    return;
+                }
+                void reload();
+            }),
+        [reload]
+    );
+    useEffect(() => {
+        if (dragging || !missedWhileDragging.current) return;
+        missedWhileDragging.current = false;
+        void reload();
+    }, [dragging, reload]);
 
     const decidePushed = async (uid: string, decision: TaskDecision) => {
         try {
