@@ -4,6 +4,10 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.15
+
+- **Aujourd'hui se met à jour en direct** : une tâche cochée, ajoutée ou déplacée sur le téléphone, par un agent ou dans une autre fenêtre apparaît en quelques secondes sans recharger (nouvel événement `changed` du flux live) ; la page relit aussi le jour quand sa fenêtre reprend le focus, et une fenêtre laissée ouverte la nuit passe au nouveau jour à minuit. Corrige surtout le client Linux, dont la fenêtre ne se cache jamais.
+
 ## 2026.12.09.2
 
 - Publication d'Android 1.50.2 (statistiques alcool comptées en verres, comme sur le web). Aucun changement du serveur ni du web.
