@@ -3,7 +3,7 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main`, poussée, en prod en Cadence 2026.12.15.2 (image `c037ffb0e`, version servie vérifiée, wiki publié) et Android 1.50.3 sur NicoApps (tag `android-v1.50.3`) | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Branche: `main`, poussée, en prod en Cadence 2026.12.15.3 (image `6361f4bf6`, version servie vérifiée, wiki publié) et Android 1.50.3 sur NicoApps (tag `android-v1.50.3`) | Arbre: `AGENTS.md` modifié, non commité, sans rapport
 Tests: flux live, rappels fermés (6), récurrences et synchro backend (106), frontend Today (162), Android live, ESLint et build verts ; synchro Android immédiate vérifiée sur le téléphone (2026-12-15)
 Bloqueur: aucun
 Prochaine action: aucune en cours ; voir Next
