@@ -256,7 +256,7 @@ const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
                             ` · ${t('profile.google.firstSync', 'first sync running…')}`
                         )}
                     </p>
-                    {status.last_error && (
+                    {status.needs_reconnect && (
                         <button
                             type="button"
                             disabled={busy}

@@ -1,3 +1,7 @@
+## [1.50.4] : 17 décembre 2026
+
+- Réglages › Agendas : « Reconnecter Google » n'apparaît plus que si l'accès Google a expiré ; une coupure réseau du serveur se réessaie seule.
+
 ## [1.50.3] : 15 décembre 2026
 
 - Une tâche cochée, ajoutée ou déplacée sur le PC ou par un agent arrive sur le téléphone en quelques secondes, sans attendre la synchro suivante (avec « Notifications instantanées des agents » activé, comme par défaut).

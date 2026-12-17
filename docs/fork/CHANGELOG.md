@@ -4,6 +4,11 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.17
+
+- **Google ne « se déconnecte » plus à chaque coupure réseau** : « Google sync failed: fetch failed » venait d'une panne réseau du serveur vers Google, pas d'un accès perdu. Chaque appel est réessayé, l'erreur dit « Google unreachable from the server (code) », « Reconnecter Google » n'apparaît qu'en cas d'accès révoqué, et l'alerte attend 30 minutes sans synchro réussie.
+- Publication d'Android 1.50.4.
+
 ## 2026.12.15.4
 
 - **Plan se met à jour en direct** : une tâche ajoutée, cochée ou déplacée sur le téléphone, par un agent ou dans une autre fenêtre apparaît dans sa colonne en quelques secondes (un changement reçu pendant un glisser-déposer attend le dépôt) ; un Plan laissé ouvert la nuit passe au nouveau jour à minuit.

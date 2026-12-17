@@ -41,13 +41,40 @@ class GoogleApiError extends Error {
 // loses its tokens after 7 days): the user has to connect again.
 class GoogleAuthRevokedError extends Error {
     constructor() {
-        super('Google access was revoked or expired. Connect Google again.');
+        super(GoogleAuthRevokedError.MESSAGE);
         this.name = 'GoogleAuthRevokedError';
+    }
+}
+GoogleAuthRevokedError.MESSAGE =
+    'Google access was revoked or expired. Connect Google again.';
+
+// Google could not be reached at all (DNS, timeout, reset): not an access
+// problem, so reconnecting does not help; the next run retries.
+class GoogleNetworkError extends Error {
+    constructor(cause) {
+        const detail =
+            cause?.cause?.code || cause?.cause?.message || cause?.message;
+        super(
+            `Google unreachable from the server (${detail}); retried on the next run.`
+        );
+        this.name = 'GoogleNetworkError';
+        this.cause = cause;
+    }
+}
+
+// fetch throws (TypeError "fetch failed") only when no HTTP answer came back.
+async function send(url, init, attempt = 0) {
+    try {
+        return await fetchImpl(url, init);
+    } catch (error) {
+        if (attempt >= MAX_RETRIES) throw new GoogleNetworkError(error);
+        await sleep(RETRY_BASE_MS * 2 ** attempt);
+        return send(url, init, attempt + 1);
     }
 }
 
 async function postForm(url, params) {
-    const response = await fetchImpl(url, {
+    const response = await send(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(params).toString(),
@@ -169,7 +196,7 @@ class GoogleClient {
                 target.searchParams.set(key, String(value));
             }
         }
-        const response = await fetchImpl(target.toString(), {
+        const response = await send(target.toString(), {
             method,
             headers: {
                 Authorization: `Bearer ${await this.token()}`,
@@ -377,6 +404,7 @@ module.exports = {
     GoogleClient,
     GoogleApiError,
     GoogleAuthRevokedError,
+    GoogleNetworkError,
     buildAuthUrl,
     exchangeCode,
     revoke,

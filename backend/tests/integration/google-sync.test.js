@@ -992,6 +992,61 @@ describe('Google sync', () => {
         await expect(syncUser(user.id)).rejects.toThrow(/revoked/);
         const res = await agent.get('/api/google');
         expect(res.body.last_error).toMatch(/Connect Google again/);
+        expect(res.body.needs_reconnect).toBe(true);
+    });
+
+    describe('Google unreachable', () => {
+        const unreachable = (times) => {
+            let left = times;
+            return (url, options) => {
+                if (left > 0) {
+                    left -= 1;
+                    const error = new TypeError('fetch failed');
+                    error.cause = { code: 'ETIMEDOUT' };
+                    return Promise.reject(error);
+                }
+                return google.fetch(url, options);
+            };
+        };
+        const alerts = () =>
+            Notification.findAll({
+                where: { user_id: user.id, type: 'system' },
+            }).then((rows) =>
+                rows.filter((row) => row.data?.kind === 'google_sync')
+            );
+
+        it('retries a network blip within the run', async () => {
+            await connect();
+            client.setFetch(unreachable(2), { retryBaseMs: 1 });
+            await syncUser(user.id);
+            const res = await agent.get('/api/google');
+            expect(res.body.last_error).toBeNull();
+        });
+
+        it('keeps the account and does not ask to reconnect', async () => {
+            await connect();
+            client.setFetch(unreachable(1000), { retryBaseMs: 1 });
+            await expect(syncUser(user.id)).rejects.toThrow(/ETIMEDOUT/);
+            const res = await agent.get('/api/google');
+            expect(res.body.connected).toBe(true);
+            expect(res.body.last_error).toMatch(/unreachable.*ETIMEDOUT/);
+            expect(res.body.needs_reconnect).toBe(false);
+            // A recent good run: no alert for a short outage.
+            expect(await alerts()).toHaveLength(0);
+        });
+
+        it('warns once the outage lasts', async () => {
+            await connect();
+            await GoogleAccount.update(
+                { last_synced_at: new Date(Date.now() - 31 * 60 * 1000) },
+                { where: { user_id: user.id } }
+            );
+            client.setFetch(unreachable(1000), { retryBaseMs: 1 });
+            await expect(syncUser(user.id)).rejects.toThrow(/ETIMEDOUT/);
+            const rows = await alerts();
+            expect(rows).toHaveLength(1);
+            expect(rows[0].message).not.toMatch(/Reconnecte/);
+        });
     });
 
     describe('alert in the app', () => {

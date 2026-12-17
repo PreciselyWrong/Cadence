@@ -82,6 +82,9 @@ async function status(userId) {
             null,
         last_synced_at: account.last_synced_at,
         last_error: account.last_error,
+        // Only a revoked access needs "Reconnect"; other errors retry alone.
+        needs_reconnect:
+            account.last_error === client.GoogleAuthRevokedError.MESSAGE,
         calendars: calendars.map(serializeCalendar),
     };
 }

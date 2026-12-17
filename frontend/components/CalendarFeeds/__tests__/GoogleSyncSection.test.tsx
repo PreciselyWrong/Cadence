@@ -63,7 +63,7 @@ const status = () => ({
 describe('GoogleSyncSection', () => {
     beforeEach(() => jest.clearAllMocks());
 
-    it('offers to reconnect when the sync fails', async () => {
+    it('offers to reconnect when Google access was revoked', async () => {
         (startGoogleConnect as jest.Mock).mockResolvedValue(
             'https://accounts.google.com/o/oauth2'
         );
@@ -73,6 +73,7 @@ describe('GoogleSyncSection', () => {
                     ...status(),
                     last_error:
                         'Google access was revoked or expired. Connect Google again.',
+                    needs_reconnect: true,
                 }}
                 onStatusChange={jest.fn()}
             />
@@ -81,6 +82,24 @@ describe('GoogleSyncSection', () => {
             screen.getByRole('button', { name: 'Reconnect Google' })
         );
         await waitFor(() => expect(startGoogleConnect).toHaveBeenCalled());
+    });
+
+    it('shows a network failure without asking to reconnect', () => {
+        render(
+            <GoogleSyncSection
+                status={{
+                    ...status(),
+                    last_error:
+                        'Google unreachable from the server (ETIMEDOUT); retried on the next run.',
+                    needs_reconnect: false,
+                }}
+                onStatusChange={jest.fn()}
+            />
+        );
+        expect(screen.getByText(/Google unreachable/)).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Reconnect Google' })
+        ).not.toBeInTheDocument();
     });
 
     it('offers no reconnect while the sync works', () => {

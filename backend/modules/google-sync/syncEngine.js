@@ -3,11 +3,27 @@
 const { GoogleAccount, User } = require('../../models');
 const { getSafeTimezone } = require('../../utils/timezone-utils');
 const { logError } = require('../../services/logService');
-const { GoogleClient, GoogleAuthRevokedError } = require('./client');
+const {
+    GoogleClient,
+    GoogleAuthRevokedError,
+    GoogleNetworkError,
+} = require('./client');
 const { syncCalendars } = require('./calendarsSync');
 const { syncTasks } = require('./tasksSync');
 const syncLog = require('./syncLog');
 const alert = require('./alert');
+
+// A home server loses the internet now and then: Google unreachable only
+// warns once no run has worked for this long.
+const NETWORK_GRACE_MS = 30 * 60 * 1000;
+
+function shouldWarn(error, account, now = Date.now()) {
+    if (!(error instanceof GoogleNetworkError)) return true;
+    const last = account.last_synced_at
+        ? new Date(account.last_synced_at).getTime()
+        : 0;
+    return now - last > NETWORK_GRACE_MS;
+}
 
 // One run per user at a time in this process.
 const running = new Map();
@@ -38,15 +54,18 @@ async function runSync(account) {
         await alert.clear(account.user_id);
     } catch (error) {
         const message =
-            error instanceof GoogleAuthRevokedError
+            error instanceof GoogleAuthRevokedError ||
+            error instanceof GoogleNetworkError
                 ? error.message
                 : `Google sync failed: ${error.message}`;
         logError(`Google sync for user ${account.user_id} failed:`, error);
         await account.update({ last_error: message.slice(0, 1000) });
         ctx.log('error', message);
-        await alert.warn(account.user_id, {
-            revoked: error instanceof GoogleAuthRevokedError,
-        });
+        if (shouldWarn(error, account)) {
+            await alert.warn(account.user_id, {
+                revoked: error instanceof GoogleAuthRevokedError,
+            });
+        }
         throw error;
     } finally {
         try {

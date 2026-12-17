@@ -16,6 +16,8 @@ data class GoogleAccountStatus(
     val email: String? = null,
     val lastSyncedAt: Instant? = null,
     val lastError: String? = null,
+    /** Accès révoqué : seul cas où « Reconnecter » aide ; les autres erreurs se réessaient seules. */
+    val needsReconnect: Boolean = false,
 )
 
 /** Issue du retour OAuth depuis le navigateur (`cadence://google?...`). */
@@ -32,6 +34,7 @@ object GoogleSyncParser {
         email = body.text("email"),
         lastSyncedAt = body.text("last_synced_at")?.let { raw -> runCatching { Instant.parse(raw) }.getOrNull() },
         lastError = body.text("last_error"),
+        needsReconnect = body.bool("needs_reconnect") ?: false,
     )
 
     fun connectUrl(body: JsonObject): String? = body.text("url")

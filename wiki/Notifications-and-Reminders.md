@@ -14,7 +14,7 @@ Cadence notifies you with a single, calm voice: a task due soon, a reminder you 
 | Habit reminder | The reminder time is reached and the habit is still to do | Once per reminder and per day |
 | Postponed task becoming active | The "Defer Until" date arrives | Once, if this date passed less than a day ago |
 | Task assigned, comment, mention | Someone else acts | Right away |
-| Google sync failure | A whole pass fails | A single alert as long as it fails; it disappears as soon as a pass succeeds |
+| Google sync failure | A whole pass fails: access revoked or expired, or Google unreachable for more than 30 minutes | A single alert as long as it fails; it disappears as soon as a pass succeeds |
 
 **Lateness is never announced.** Old overdue notifications remain readable, but no new ones are created, and the daily summary says "Still open" with the due date.
 

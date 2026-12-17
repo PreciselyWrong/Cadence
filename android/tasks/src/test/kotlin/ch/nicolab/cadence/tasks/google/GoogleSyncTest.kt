@@ -35,6 +35,7 @@ class GoogleSyncTest {
               "sync_tasks": false,
               "last_synced_at": "2026-11-21T08:15:00.000Z",
               "last_error": "Token revoked",
+              "needs_reconnect": true,
               "calendars": [{"uid": "c1", "name": "Agenda"}]
             }
             """.trimIndent(),
@@ -45,6 +46,7 @@ class GoogleSyncTest {
         assertEquals("nicolas@example.com", status.email)
         assertEquals(Instant.parse("2026-11-21T08:15:00.000Z"), status.lastSyncedAt)
         assertEquals("Token revoked", status.lastError)
+        assertTrue(status.needsReconnect)
     }
 
     @Test
@@ -58,6 +60,7 @@ class GoogleSyncTest {
         assertNull(status.email)
         assertNull(status.lastSyncedAt)
         assertNull(status.lastError)
+        assertFalse(status.needsReconnect)
     }
 
     @Test

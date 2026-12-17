@@ -33,6 +33,7 @@ export interface GoogleStatus {
     task_calendar_uid?: string | null;
     last_synced_at?: string | null;
     last_error?: string | null;
+    needs_reconnect?: boolean;
     calendars: GoogleCalendar[];
 }
 

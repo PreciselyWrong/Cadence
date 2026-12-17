@@ -277,6 +277,8 @@ private fun GoogleAccountSection() {
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.error,
                     )
+                }
+                if (current.needsReconnect) {
                     Spacer(Modifier.height(Space.xs))
                     PrimaryAction(
                         label = stringResource(R.string.calendars_google_reconnect),

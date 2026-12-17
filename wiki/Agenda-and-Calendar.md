@@ -106,7 +106,7 @@ Sync is **two-way**, for one Google account per user. It is set in Profile › O
 
 ### Connect Google
 
-The server administrator must first have created a Google OAuth client (see [Self-Hosting](Self-Hosting)); without it the section shows "Not set up on this server: the administrator sets GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET". Then **"Connect Google"** opens the Google sign-in, and the first sync ("first sync running…") reads the last 90 days and everything upcoming. On Android: Réglages › Agendas › **« Connecter Google »** (Settings › Calendars › Connect Google), which opens the phone's browser then returns to the app; on failure or an expired token, the button becomes **« Reconnecter Google »** (Reconnect Google) with the last error.
+The server administrator must first have created a Google OAuth client (see [Self-Hosting](Self-Hosting)); without it the section shows "Not set up on this server: the administrator sets GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET". Then **"Connect Google"** opens the Google sign-in, and the first sync ("first sync running…") reads the last 90 days and everything upcoming. On Android: Réglages › Agendas › **« Connecter Google »** (Settings › Calendars › Connect Google), which opens the phone's browser then returns to the app; the last error shows under the account, and **« Reconnecter Google »** (Reconnect Google) appears only when Google access was revoked or expired. The same holds on the web.
 
 ### Three settings per calendar
 
@@ -162,7 +162,9 @@ Under **"Sync log"** (collapsed, loaded on opening, refreshed after each pass): 
 - **Error**: an item refused by Google (the pass continues), or a whole pass that failed.
 - **Info**: a task marked done because its Google task was deleted, an event moved to another calendar.
 
-If **a whole pass** fails (access revoked or expired, Google unreachable), a single red alert appears in the bell, on the phone and on the Linux client, until a pass succeeds; a click opens Profile › Calendars without marking it read. See [Notifications and Reminders](Notifications-and-Reminders).
+When the server cannot reach Google (network down, DNS, timeout), each request is retried a few times, then the pass is retried two minutes later: your account stays connected and there is nothing to do. The error ("Google unreachable from the server (…)") shows in Profile › Calendars until a pass succeeds.
+
+If **a whole pass** fails because access was revoked or expired, or because Google has been unreachable for more than 30 minutes, a single red alert appears in the bell, on the phone and on the Linux client, until a pass succeeds; a click opens Profile › Calendars without marking it read. See [Notifications and Reminders](Notifications-and-Reminders).
 
 ### Disconnect
 
