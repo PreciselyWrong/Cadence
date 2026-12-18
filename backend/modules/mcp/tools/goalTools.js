@@ -50,6 +50,7 @@ async function hierarchyOf(goals) {
         ])
     );
 }
+const rolesService = require('../../../services/rolesService');
 
 function registerGoalTools(server, context, tools) {
     // 1. list_goals - List goals with optional filtering
@@ -233,6 +234,7 @@ function registerGoalTools(server, context, tools) {
             if (!params.title || params.title.trim().length === 0) {
                 throw new Error('Goal title is required');
             }
+            await rolesService.assertCan(context.userId, 'create_projects');
 
             const bucket = params.bucket || null;
             const parentId = await goalsService.resolveParentId(

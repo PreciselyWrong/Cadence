@@ -17,6 +17,7 @@ const cadenceHabits = require('../habits/cadence/operations/write');
 const { ValidationError } = require('../../shared/errors');
 const { validateTagName } = require('../tags/tagsService');
 const entitlements = require('../../services/entitlementsService');
+const rolesService = require('../../services/rolesService');
 const {
     processDueDateForStorage,
     getSafeTimezone,
@@ -222,6 +223,11 @@ const onboardingService = {
         const userId = user.id;
         const timezone = getSafeTimezone(user.timezone);
 
+        // Areas carry the starter's goals and projects, which need the same
+        // role capability as creating them by hand.
+        if (starter.areas.length > 0) {
+            await rolesService.assertCan(userId, 'create_projects');
+        }
         if (starter.counts.projectCount > 0) {
             await entitlements.assertCanCreate(
                 userId,

@@ -17,10 +17,12 @@ const { purgedThrough } = require('./compaction');
 const { withRowLock, lockNewRow } = require('../../utils/db-dialect');
 const todoMdSync = require('../todo-md/syncHook');
 const syncRepository = require('./repository');
+const rolesService = require('../../services/rolesService');
 
 const UID_FORMAT = /^[A-Za-z0-9_-]{8,64}$/;
 const OP_ID_FORMAT = /^[A-Za-z0-9_.:-]{1,100}$/;
 const PAGE_MAX = 1000;
+const NEEDS_CREATE_PROJECTS = new Set(['project', 'area', 'goal']);
 
 const models = () => require('../../models');
 
@@ -327,6 +329,14 @@ async function refuseUpsert(userId, op, row, transaction) {
     // not bring it back.
     if (!row && (await wasDeleted(userId, op.entity, op.uid, transaction))) {
         return rejected('deleted');
+    }
+    // Creating one from a device needs the same role as on the web.
+    if (
+        !row &&
+        NEEDS_CREATE_PROJECTS.has(op.entity) &&
+        !(await rolesService.can(userId, 'create_projects'))
+    ) {
+        return rejected('forbidden');
     }
     return null;
 }

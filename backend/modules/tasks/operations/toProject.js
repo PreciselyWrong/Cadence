@@ -21,6 +21,7 @@ const {
     isContextUrl,
     normalizeUrl,
 } = require('../../links/core/urls');
+const rolesService = require('../../../services/rolesService');
 const {
     ForbiddenError,
     NotFoundError,
@@ -41,6 +42,7 @@ async function taskToProject(userId, uid) {
             'Only the owner can turn a task into a project'
         );
     }
+    await rolesService.assertCan(userId, 'create_projects');
     if (task.parent_task_id)
         throw new ValidationError('A subtask stays a task');
     if (task.recurrence_type && task.recurrence_type !== 'none') {
