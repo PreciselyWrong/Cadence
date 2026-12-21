@@ -1,3 +1,8 @@
+## [1.51.0] : 21 décembre 2026
+
+- Mails un par un : l'écran « N mails à archiver » disparaît, chaque mail se décide sur sa carte.
+- « Se désabonner » sur la carte d'une newsletter.
+
 ## [1.50.4] : 17 décembre 2026
 
 - Réglages › Agendas : « Reconnecter Google » n'apparaît plus que si l'accès Google a expiré ; une coupure réseau du serveur se réessaie seule.

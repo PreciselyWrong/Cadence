@@ -4,6 +4,13 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.21
+
+- **Mails un par un** : l'écran « N mails à archiver » disparaît, chaque mail se décide sur sa carte.
+- **Se désabonner d'une newsletter** depuis sa carte : le désabonnement est envoyé à l'expéditeur quand il l'accepte en un clic, sinon sa page s'ouvre (`docs/43-mail-triage.md`).
+- **Cocher un événement du calendrier sur PC le masque dans Cadence**, sans toucher à l'agenda d'origine ; « Annuler » juste après, « Réafficher » dans Réglages › Agendas.
+- Publication d'Android 1.51.0.
+
 ## 2026.12.17
 
 - **Google ne « se déconnecte » plus à chaque coupure réseau** : « Google sync failed: fetch failed » venait d'une panne réseau du serveur vers Google, pas d'un accès perdu. Chaque appel est réessayé, l'erreur dit « Google unreachable from the server (code) », « Reconnecter Google » n'apparaît qu'en cas d'accès révoqué, et l'alerte attend 30 minutes sans synchro réussie.
