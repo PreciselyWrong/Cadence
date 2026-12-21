@@ -600,6 +600,67 @@ describe('triage › mail cards', () => {
             });
         });
 
+        describe('unsubscribe decision', () => {
+            const unsubscribe = {
+                mode: 'one_click',
+                url: 'https://shop.example.com/u?t=1',
+            };
+
+            it('asks the agent, then marks the thread archived', async () => {
+                const { mail_uid: uid } = await card({ unsubscribe });
+                expect((await mailItems())[0].payload.unsubscribe).toEqual(
+                    unsubscribe
+                );
+                const response = await decide(uid, { decision: 'unsubscribe' });
+                expect(response.status).toBe(200);
+                expect(response.body.action).toEqual({
+                    type: 'unsubscribe',
+                    state: 'requested',
+                });
+                await report({ type: 'unsubscribe', ok: true });
+                const row = await MailItem.findOne({ where: { uid } });
+                expect(row.action.state).toBe('done');
+                expect(row.archived_at).not.toBeNull();
+            });
+
+            it('falls back to the page when the one-click request fails', async () => {
+                const { mail_uid: uid } = await card({ unsubscribe });
+                await decide(uid, { decision: 'unsubscribe' });
+                await report({
+                    type: 'unsubscribe',
+                    ok: false,
+                    error: 'unsubscribe_failed',
+                });
+                const row = await MailItem.findOne({ where: { uid } });
+                expect(row.status).toBe('pending');
+                expect(row.unsubscribe).toEqual({
+                    ...unsubscribe,
+                    mode: 'link',
+                });
+            });
+
+            it('drops an address that is not a plain https page', async () => {
+                for (const url of [
+                    'http://shop.example.com/u',
+                    'javascript:alert(1)',
+                    'https://u:p@shop.example.com/',
+                    'https://192.168.1.1/u',
+                    'https://localhost/u',
+                ]) {
+                    await MailItem.destroy({ where: {} });
+                    const { mail_uid: uid } = await card({
+                        unsubscribe: { mode: 'link', url },
+                    });
+                    const row = await MailItem.findOne({ where: { uid } });
+                    expect(row.unsubscribe ?? null).toBeNull();
+                    const response = await decide(uid, {
+                        decision: 'unsubscribe',
+                    });
+                    expect(response.status).toBe(400);
+                }
+            });
+        });
+
         describe('trash decision', () => {
             it('settles the card and asks for the trash, with no Gmail call', async () => {
                 const { mail_uid: uid } = await card();

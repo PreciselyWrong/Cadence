@@ -37,8 +37,8 @@ module.exports = (sequelize) => {
             // pending | later | done | reviewing (a note waits for the agent)
             status: { type: DataTypes.STRING(16), allowNull: false },
             later_until: { type: DataTypes.DATE, allowNull: true },
-            // task | reply | event | later | dismiss | draft | archive | note
-            // | resolved (by the agent)
+            // task | reply | event | later | dismiss | draft | archive | trash
+            // | unsubscribe | note | resolved (by the agent)
             decision: { type: DataTypes.STRING(16), allowNull: true },
             decided_at: { type: DataTypes.DATE, allowNull: true },
             decide_key: { type: DataTypes.STRING(150), allowNull: true },
@@ -58,7 +58,9 @@ module.exports = (sequelize) => {
             excerpt: { type: DataTypes.TEXT, allowNull: true },
             // { text }: the user's answer to the agent.
             note: { type: DataTypes.JSON, allowNull: true },
-            // { type: draft | archive, state: requested | done | failed,
+            // { mode: one_click | link, url }: how to leave the newsletter.
+            unsubscribe: { type: DataTypes.JSON, allowNull: true },
+            // { type: draft | archive | trash | unsubscribe, state: requested | done | failed,
             //   draft_url? }: the Gmail action asked for, reported by the agent.
             action: { type: DataTypes.JSON, allowNull: true },
             action_error: { type: DataTypes.STRING(64), allowNull: true },

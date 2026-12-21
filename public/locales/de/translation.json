@@ -396,7 +396,9 @@
       "postponed": "Kommt morgen wieder",
       "dismissed": "Mail ignoriert",
       "notArchived": "Nicht in Gmail archiviert",
-      "eventRequested": "Termin an den Agenten übergeben"
+      "eventRequested": "Termin an den Agenten übergeben",
+      "unsubscribe": "Abmelden",
+      "unsubscribeRequested": "Abmeldung angefordert"
     },
     "linkLater": "In 30 Tagen",
     "linkArchive": "Archivieren",
@@ -471,7 +473,8 @@
       "openMail": "Mail öffnen",
       "chat": "Besprechen",
       "undo": "Rückgängig",
-      "keys": "Enter oder →: Vorschlag · 1–5: wählen · ←: später · ↓: überspringen · Strg+Z: rückgängig · Esc: schließen"
+      "keys": "Enter oder →: Vorschlag · 1–5: wählen · ←: später · ↓: überspringen · Strg+Z: rückgängig · Esc: schließen",
+      "actionFailedUnsubscribe": "Die Abmeldung ist fehlgeschlagen: „Abmelden“ öffnet jetzt die Seite des Absenders"
     }
   },
   "outline": {

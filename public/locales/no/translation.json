@@ -396,7 +396,9 @@
       "postponed": "Kommer tilbake i morgen",
       "dismissed": "E-post ignorert",
       "notArchived": "Ikke arkivert i Gmail",
-      "eventRequested": "Avtale sendt til agenten"
+      "eventRequested": "Avtale sendt til agenten",
+      "unsubscribe": "Meld av",
+      "unsubscribeRequested": "Avmelding forespurt"
     },
     "linkLater": "Om 30 dager",
     "linkArchive": "Arkiver",
@@ -471,7 +473,8 @@
       "openMail": "Åpne e-post",
       "chat": "Diskuter",
       "undo": "Angre",
-      "keys": "Enter eller →: råd · 1–5: velg · ←: senere · ↓: hopp over · Ctrl+Z: angre · Esc: lukk"
+      "keys": "Enter eller →: råd · 1–5: velg · ←: senere · ↓: hopp over · Ctrl+Z: angre · Esc: lukk",
+      "actionFailedUnsubscribe": "Avmeldingen lyktes ikke: «Meld av» åpner nå avsenderens side"
     }
   },
   "outline": {

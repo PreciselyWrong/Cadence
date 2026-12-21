@@ -11,9 +11,9 @@ Cadence **is not a mail client**. It never displays an HTML message, never sends
 Principles that never change:
 
 - **The agent proposes, you decide.** A card changes nothing until you have decided it.
-- **Only mails that call for an action** (a reply, a task, a decision). Newsletters, notifications and receipts never become cards.
+- **The agent chooses what deserves a card.** Depending on how it is set up: only mails that call for an action, or your whole inbox, newsletters included.
 - **One card per discussion thread.** A new message in a thread already pending updates the card; a thread already decided only gets a new card if a new message arrives *after* your decision.
-- **Text is text.** Sender, subject, summary, full mail and draft are displayed as plain text: no Markdown, no links, and control characters and those that hide or reorder text are removed. The only link is the one that opens the thread in Gmail.
+- **Text is text.** Sender, subject, summary, full mail and draft are displayed as plain text: no Markdown, no links, and control characters and those that hide or reorder text are removed. The only links are the one that opens the thread in Gmail and, for a newsletter, the sender's unsubscribe page.
 - **Short lifespan.** A decided card is deleted 30 days later.
 
 Without an external agent, there are simply no mail cards: no button is displayed.
@@ -55,12 +55,13 @@ Each card offers 2 to 5 decisions, in the order chosen by the agent. One is **ad
 | **Later** | The card comes back tomorrow 08:00 (your profile's time zone), or on the chosen date. |
 | **Archive** | Asks the agent to archive the thread: "Archiving requested". |
 | **Delete** | Asks the agent to move the thread to the Gmail trash: "Deletion requested". |
+| **Unsubscribe** | Only on a newsletter whose sender announces a way out. When the sender accepts one-click unsubscribing, the agent does it for you ("Unsubscribe requested"); otherwise the sender's page opens and you confirm there. Either way the mail is then archived. |
 | **Ignore** | The card is finished, nothing else. |
 | **Answer in a word** | A note (500 characters) for the agent. The card leaves the deck ("Sent back to the Trieur") and will be proposed again, corrected, on its next pass. |
 
 **Also archive.** With Task, Reply, Calendar or Ignore (not with Draft, Later or Archive, which already archives), an "Archive in Gmail" checkbox (unticked) also archives the thread. It only exists if the Gmail gateway is configured on the server; without it, nothing leaves Cadence for Gmail.
 
-**If the action fails.** The agent reports its result. On failure (for example "The draft could not be prepared"), the card **reopens** with the error at the top, and you can press again. An archiving failure shows "Not archived in Gmail": the decision itself stays recorded.
+**If the action fails.** The agent reports its result. On failure (for example "The draft could not be prepared"), the card **reopens** with the error at the top, and you can press again. If a one-click unsubscribe is refused by the sender, the card comes back and "Unsubscribe" now opens the sender's page. An archiving failure shows "Not archived in Gmail": the decision itself stays recorded.
 
 **Create the task: horizons.** When the mail gives no day, the suggestion may file the task on a horizon (This week, Next week, This month, Next month, Someday). "Edit task" opens the form: name, date, and these five chips; choosing a date clears the horizon, and vice versa.
 
@@ -71,7 +72,7 @@ Full screen, one card at a time.
 - **Header**: progress "4 / 17" with a thin bar (cards decided since opening).
 - **Card**: sender · date, subject, summary, any appointment, collapsed full mail, "Open in Gmail", quoted draft.
 - **A row of 2 to 5 big buttons** in the agent's order (Draft, Reply, Task, Calendar, Later, Archive, Delete, Ignore, with their icons). The advice is framed; the **Task** button shows the name of the proposed task, **Calendar** the time.
-- **Below, discreet**: "Answer in a word", "Chat" (opens the conversation with the agent about this card, only if an agent plugin is running), "Skip" (the card goes to the bottom of the pile), "Undo", "Open mail".
+- **Below, discreet**: "Unsubscribe" (newsletters only), "Answer in a word", "Chat" (opens the conversation with the agent about this card, only if an agent plugin is running), "Skip" (the card goes to the bottom of the pile), "Undo", "Open mail".
 - **After each decision**, the card leaves with a short animation (none if you asked for less motion), the next one arrives. **The last decision waits a moment** before being sent, so that "Undo" can reverse it: on the web until the next decision, 5 seconds or the closing of the deck; on Android during the 4.5-second undo window, including offline.
 - **End**: "All sorted" and a "Back to "To sort"" button.
 

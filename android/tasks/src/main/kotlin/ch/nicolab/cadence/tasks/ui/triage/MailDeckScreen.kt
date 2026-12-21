@@ -93,6 +93,7 @@ import ch.nicolab.cadence.tasks.triage.MailDecision
 import ch.nicolab.cadence.tasks.triage.MailDeck
 import ch.nicolab.cadence.tasks.triage.MailEventData
 import ch.nicolab.cadence.tasks.triage.MailOption
+import ch.nicolab.cadence.tasks.triage.MailUnsubscribe
 import ch.nicolab.cadence.tasks.triage.TriageItemDto
 import java.time.Instant
 import java.time.LocalDate
@@ -233,6 +234,10 @@ private fun DeckCard(
     // Remettre à plus tard garde le mail dans la boîte de réception.
     val decide = { decision: MailDecision, payload: JsonObject -> onDecide(decision, payload, archive, false) }
     val openMail = { card.gmailUrl?.let(uriHandler::openUri) }
+    val leaveNewsletter = { newsletter: MailUnsubscribe ->
+        newsletter.page?.let(uriHandler::openUri)
+        decide(MailDecision.UNSUBSCRIBE, empty)
+    }
     val accept = {
         if (advice.opensMail) openMail()
         decide(advice.decision, advice.payload)
@@ -296,6 +301,9 @@ private fun DeckCard(
         if (hasOptions) {
             MailOptionRow(card, onChoose = chooseOption)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                card.unsubscribe?.let { newsletter ->
+                    SecondaryAction(stringResource(R.string.triage_mail_unsubscribe)) { leaveNewsletter(newsletter) }
+                }
                 if (card.gmailUrl != null) {
                     TertiaryAction(stringResource(R.string.triage_deck_open_gmail)) { openMail() }
                 }
@@ -343,6 +351,9 @@ private fun DeckCard(
                 }
                 SecondaryAction(laterLabel) { decide(MailDecision.LATER, empty) }
                 SecondaryAction(stringResource(R.string.triage_mail_dismiss)) { decide(MailDecision.DISMISS, empty) }
+                card.unsubscribe?.let { newsletter ->
+                    SecondaryAction(stringResource(R.string.triage_mail_unsubscribe)) { leaveNewsletter(newsletter) }
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 if (card.gmailUrl != null) {

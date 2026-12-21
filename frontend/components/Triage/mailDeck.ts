@@ -12,6 +12,13 @@ import {
 // The server only keeps Gmail addresses; checked again before one is opened.
 export const GMAIL = 'https://mail.google.com/';
 
+// The page to open to leave a newsletter; null when the agent does it alone.
+export const unsubscribePage = (mail: MailPayload): string | null =>
+    mail.unsubscribe?.mode === 'link' &&
+    mail.unsubscribe.url.startsWith('https://')
+        ? mail.unsubscribe.url
+        : null;
+
 export interface HeldDecision {
     key: string;
     mailUid: string;

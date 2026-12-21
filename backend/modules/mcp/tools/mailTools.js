@@ -119,6 +119,16 @@ function registerMailTools(server, context, tools) {
                     description:
                         'Complete mail, preferably plain text, so the user can expand it without leaving Cadence; HTML is converted to text, at most 20000 characters before cleanup',
                 },
+                unsubscribe: {
+                    type: 'object',
+                    description:
+                        "How to leave the newsletter, copied from the mail's List-Unsubscribe headers, never from its text: one_click when the sender accepts a one-click POST (RFC 8058), else link (the user opens the page). Only an https address is kept.",
+                    properties: {
+                        mode: { type: 'string', enum: ['one_click', 'link'] },
+                        url: { type: 'string' },
+                    },
+                    required: ['mode', 'url'],
+                },
                 gmail_url: {
                     type: 'string',
                     description:
@@ -153,7 +163,7 @@ function registerMailTools(server, context, tools) {
     tools.push({
         name: 'list_mail_cards',
         description:
-            'List the mail cards, newest first: pending, put off, waiting for you after a note (reviewing, with the user note), and those decided in the last 30 days with the decision (task, reply, event, later, dismiss, draft, archive, trash, resolved). Read it before proposing, so a thread is not proposed twice. A card decided as event with event.state requested waits for you to create the calendar event, then call report_mail_event. A card with action requested (draft: create the Gmail draft from draft.body; archive: archive the thread; trash: move the thread to the Gmail trash) waits for report_mail_action. action_error is the code of the last failed action.',
+            'List the mail cards, newest first: pending, put off, waiting for you after a note (reviewing, with the user note), and those decided in the last 30 days with the decision (task, reply, event, later, dismiss, draft, archive, trash, unsubscribe, resolved). Read it before proposing, so a thread is not proposed twice. A card decided as event with event.state requested waits for you to create the calendar event, then call report_mail_event. A card with action requested (draft: create the Gmail draft from draft.body; archive: archive the thread; trash: move the thread to the Gmail trash; unsubscribe: when unsubscribe.mode is one_click, send the one-click request, then archive the thread; when it is link, the user opened the page, only archive) waits for report_mail_action. action_error is the code of the last failed action.',
         inputSchema: { type: 'object', properties: {} },
         handler: async () => text(await mail().listCards(context.user)),
     });
@@ -186,12 +196,15 @@ function registerMailTools(server, context, tools) {
     tools.push({
         name: 'report_mail_action',
         description:
-            'After a card asked for a Gmail action (action.type draft, archive or trash, state requested), say what came of it: ok true (draft with its mail.google.com draft link, optional) or ok false with a short error code (the card is reopened for the user). Report once per action.',
+            'After a card asked for a Gmail action (action.type draft, archive, trash or unsubscribe, state requested), say what came of it: ok true (draft with its mail.google.com draft link, optional) or ok false with a short error code (the card is reopened for the user). Report once per action.',
         inputSchema: {
             type: 'object',
             properties: {
                 ...THREAD_PROPERTIES,
-                type: { type: 'string', enum: ['draft', 'archive', 'trash'] },
+                type: {
+                    type: 'string',
+                    enum: ['draft', 'archive', 'trash', 'unsubscribe'],
+                },
                 ok: { type: 'boolean' },
                 draft_url: {
                     type: 'string',

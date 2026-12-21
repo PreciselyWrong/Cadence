@@ -396,7 +396,9 @@
       "postponed": "Kembali besok",
       "dismissed": "Email diabaikan",
       "notArchived": "Tidak diarsipkan di Gmail",
-      "eventRequested": "Janji temu dikirim ke agen"
+      "eventRequested": "Janji temu dikirim ke agen",
+      "unsubscribe": "Berhenti berlangganan",
+      "unsubscribeRequested": "Berhenti berlangganan diminta"
     },
     "linkLater": "Dalam 30 hari",
     "linkArchive": "Arsipkan",
@@ -471,7 +473,8 @@
       "openMail": "Buka surel",
       "chat": "Diskusikan",
       "undo": "Urungkan",
-      "keys": "Enter atau →: saran · 1–5: pilih · ←: nanti · ↓: lewati · Ctrl+Z: urungkan · Esc: tutup"
+      "keys": "Enter atau →: saran · 1–5: pilih · ←: nanti · ↓: lewati · Ctrl+Z: urungkan · Esc: tutup",
+      "actionFailedUnsubscribe": "Gagal berhenti berlangganan: \"Berhenti berlangganan\" kini membuka halaman pengirim"
     }
   },
   "outline": {

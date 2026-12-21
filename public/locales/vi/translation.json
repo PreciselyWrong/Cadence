@@ -396,7 +396,9 @@
       "postponed": "Quay lại vào ngày mai",
       "dismissed": "Đã bỏ qua thư",
       "notArchived": "Chưa lưu trữ trong Gmail",
-      "eventRequested": "Đã gửi cuộc hẹn cho tác tử"
+      "eventRequested": "Đã gửi cuộc hẹn cho tác tử",
+      "unsubscribe": "Hủy đăng ký",
+      "unsubscribeRequested": "Đã yêu cầu hủy đăng ký"
     },
     "linkLater": "Sau 30 ngày",
     "linkArchive": "Lưu trữ",
@@ -471,7 +473,8 @@
       "openMail": "Mở thư",
       "chat": "Trao đổi",
       "undo": "Hoàn tác",
-      "keys": "Enter hoặc →: gợi ý · 1–5: chọn · ←: để sau · ↓: bỏ qua · Ctrl+Z: hoàn tác · Esc: đóng"
+      "keys": "Enter hoặc →: gợi ý · 1–5: chọn · ←: để sau · ↓: bỏ qua · Ctrl+Z: hoàn tác · Esc: đóng",
+      "actionFailedUnsubscribe": "Hủy đăng ký không thành công: \"Hủy đăng ký\" giờ sẽ mở trang của người gửi"
     }
   },
   "outline": {

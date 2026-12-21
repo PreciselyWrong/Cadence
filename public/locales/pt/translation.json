@@ -396,7 +396,9 @@
       "postponed": "Volta amanhã",
       "dismissed": "E-mail ignorado",
       "notArchived": "Não arquivado no Gmail",
-      "eventRequested": "Compromisso enviado ao agente"
+      "eventRequested": "Compromisso enviado ao agente",
+      "unsubscribe": "Cancelar subscrição",
+      "unsubscribeRequested": "Cancelamento da subscrição pedido"
     },
     "linkLater": "Em 30 dias",
     "linkArchive": "Arquivar",
@@ -471,7 +473,8 @@
       "openMail": "Abrir e-mail",
       "chat": "Conversar",
       "undo": "Desfazer",
-      "keys": "Enter ou →: conselho · 1–5: escolher · ←: mais tarde · ↓: pular · Ctrl+Z: desfazer · Esc: fechar"
+      "keys": "Enter ou →: conselho · 1–5: escolher · ←: mais tarde · ↓: pular · Ctrl+Z: desfazer · Esc: fechar",
+      "actionFailedUnsubscribe": "O cancelamento não foi concluído: «Cancelar subscrição» abre agora a página do remetente"
     }
   },
   "outline": {

@@ -396,7 +396,9 @@
       "postponed": "明日また表示",
       "dismissed": "メールを無視しました",
       "notArchived": "Gmail でアーカイブされていません",
-      "eventRequested": "予定をエージェントに渡しました"
+      "eventRequested": "予定をエージェントに渡しました",
+      "unsubscribe": "配信停止",
+      "unsubscribeRequested": "配信停止を依頼しました"
     },
     "linkLater": "30日後",
     "linkArchive": "アーカイブ",
@@ -471,7 +473,8 @@
       "openMail": "メールを開く",
       "chat": "相談する",
       "undo": "元に戻す",
-      "keys": "Enter または →：おすすめ · 1–5：選択 · ←：後で · ↓：スキップ · Ctrl+Z：元に戻す · Esc：閉じる"
+      "keys": "Enter または →：おすすめ · 1–5：選択 · ←：後で · ↓：スキップ · Ctrl+Z：元に戻す · Esc：閉じる",
+      "actionFailedUnsubscribe": "配信停止できませんでした。「配信停止」を押すと送信者のページが開きます"
     }
   },
   "outline": {

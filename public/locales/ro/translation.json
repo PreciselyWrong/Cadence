@@ -401,7 +401,9 @@
       "postponed": "Revine mâine",
       "dismissed": "Mesaj ignorat",
       "notArchived": "Nearhivat în Gmail",
-      "eventRequested": "Întâlnire trimisă agentului"
+      "eventRequested": "Întâlnire trimisă agentului",
+      "unsubscribe": "Dezabonare",
+      "unsubscribeRequested": "Dezabonare solicitată"
     },
     "linkLater": "Peste 30 de zile",
     "linkArchive": "Arhivează",
@@ -476,7 +478,8 @@
       "openMail": "Deschide e-mailul",
       "chat": "Discută",
       "undo": "Anulează",
-      "keys": "Enter sau →: sfat · 1–5: alege · ←: mai târziu · ↓: sari · Ctrl+Z: anulează · Esc: închide"
+      "keys": "Enter sau →: sfat · 1–5: alege · ←: mai târziu · ↓: sari · Ctrl+Z: anulează · Esc: închide",
+      "actionFailedUnsubscribe": "Dezabonarea nu a reușit: „Dezabonare” deschide acum pagina expeditorului"
     }
   },
   "outline": {

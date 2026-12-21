@@ -396,7 +396,9 @@
       "postponed": "Komt morgen terug",
       "dismissed": "Mail genegeerd",
       "notArchived": "Niet gearchiveerd in Gmail",
-      "eventRequested": "Afspraak doorgegeven aan de agent"
+      "eventRequested": "Afspraak doorgegeven aan de agent",
+      "unsubscribe": "Afmelden",
+      "unsubscribeRequested": "Afmelding aangevraagd"
     },
     "linkLater": "Over 30 dagen",
     "linkArchive": "Archiveren",
@@ -471,7 +473,8 @@
       "openMail": "Mail openen",
       "chat": "Bespreken",
       "undo": "Ongedaan maken",
-      "keys": "Enter of →: advies · 1–5: kiezen · ←: later · ↓: overslaan · Ctrl+Z: ongedaan maken · Esc: sluiten"
+      "keys": "Enter of →: advies · 1–5: kiezen · ←: later · ↓: overslaan · Ctrl+Z: ongedaan maken · Esc: sluiten",
+      "actionFailedUnsubscribe": "Afmelden is niet gelukt: \"Afmelden\" opent nu de pagina van de afzender"
     }
   },
   "outline": {

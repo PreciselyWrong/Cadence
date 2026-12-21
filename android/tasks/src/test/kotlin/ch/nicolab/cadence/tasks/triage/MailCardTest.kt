@@ -112,6 +112,7 @@ class MailCardTest {
                 MailDecision.DRAFT to "draft",
                 MailDecision.ARCHIVE to "archive",
                 MailDecision.TRASH to "trash",
+                MailDecision.UNSUBSCRIBE to "unsubscribe",
                 MailDecision.NOTE to "note",
             ),
             MailDecision.entries.associateWith { it.wire },

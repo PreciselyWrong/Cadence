@@ -188,6 +188,27 @@ describe('MailDeck', () => {
         expect(decide).toHaveBeenCalledWith('a', 'trash', {}, false);
     });
 
+    it('unsubscribes at once, and opens the page only when the sender asks for it', async () => {
+        const open = jest.spyOn(window, 'open').mockReturnValue(null);
+        const url = 'https://shop.example.com/u';
+        renderDeck([
+            v2('a', { unsubscribe: { mode: 'one_click', url } }),
+            v2('b', { unsubscribe: { mode: 'link', url } }),
+            v2('c'),
+        ]);
+        fireEvent.click(screen.getByRole('button', { name: 'Se désabonner' }));
+        await screen.findByText('Objet b');
+        expect(open).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Se désabonner' }));
+        await screen.findByText('Objet c');
+        expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+        expect(decide).toHaveBeenCalledWith('a', 'unsubscribe', {}, false);
+        expect(
+            screen.queryByRole('button', { name: 'Se désabonner' })
+        ).toBeNull();
+        open.mockRestore();
+    });
+
     it('takes the last decision back with « Annuler »', async () => {
         renderDeck([card('a'), card('b')]);
         expect(screen.getByRole('button', { name: 'Annuler' })).toBeDisabled();

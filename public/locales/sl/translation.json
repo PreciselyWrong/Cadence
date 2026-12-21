@@ -415,7 +415,9 @@
       "postponed": "Vrne se jutri",
       "dismissed": "Pošta prezrta",
       "notArchived": "Ni arhivirano v Gmailu",
-      "eventRequested": "Sestanek posredovan agentu"
+      "eventRequested": "Sestanek posredovan agentu",
+      "unsubscribe": "Odjavi se",
+      "unsubscribeRequested": "Odjava zahtevana"
     },
     "linkLater": "Čez 30 dni",
     "linkArchive": "Arhiviraj",
@@ -490,7 +492,8 @@
       "openMail": "Odpri sporočilo",
       "chat": "Pogovor",
       "undo": "Razveljavi",
-      "keys": "Enter ali →: nasvet · 1–5: izberi · ←: pozneje · ↓: preskoči · Ctrl+Z: razveljavi · Esc: zapri"
+      "keys": "Enter ali →: nasvet · 1–5: izberi · ←: pozneje · ↓: preskoči · Ctrl+Z: razveljavi · Esc: zapri",
+      "actionFailedUnsubscribe": "Odjava ni uspela: »Odjavi se« zdaj odpre stran pošiljatelja"
     }
   },
   "outline": {

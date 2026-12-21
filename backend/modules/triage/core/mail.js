@@ -34,6 +34,7 @@ const HORIZONS = new Set([
     'next_month',
     'someday',
 ]);
+const UNSUBSCRIBE_MODES = new Set(['one_click', 'link']);
 const MAX_OPTIONS = 5;
 const MIN_OPTIONS = 2;
 const KINDS = new Set(['task', 'reply', 'read', 'event']);
@@ -327,7 +328,33 @@ function normalizeProposal(input = {}) {
         recommended,
         draft: draftFields(input.draft, options),
         excerpt: excerptFields(input.excerpt),
+        unsubscribe: unsubscribeFields(input.unsubscribe),
     };
+}
+
+// How to leave the newsletter, taken from the mail's headers: the page is
+// opened by the user, so only a plain https address of a named host is kept.
+// Anything else leaves the card without the button.
+function unsubscribeFields(value) {
+    if (value === null || typeof value !== 'object') return null;
+    if (!UNSUBSCRIBE_MODES.has(value.mode)) return null;
+    if (typeof value.url !== 'string' || value.url.length > 2048) return null;
+    let url;
+    try {
+        url = new URL(value.url);
+    } catch {
+        return null;
+    }
+    if (
+        url.protocol !== 'https:' ||
+        url.username ||
+        url.password ||
+        url.port ||
+        !/\.[a-z][a-z0-9-]*$/i.test(url.hostname)
+    ) {
+        return null;
+    }
+    return { mode: value.mode, url: url.toString() };
 }
 
 function excerptFields(value) {

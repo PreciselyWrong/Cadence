@@ -23,6 +23,7 @@ enum class MailDecision(val wire: String, val canArchive: Boolean = false) {
     DRAFT("draft"),
     ARCHIVE("archive"),
     TRASH("trash"),
+    UNSUBSCRIBE("unsubscribe"),
     NOTE("note"),
 }
 
@@ -46,6 +47,12 @@ enum class MailOption(val wire: String, val decision: MailDecision) {
 
 /** Action faite par le serveur sur une carte (`action` : type et état), lue telle quelle. */
 data class MailActionData(val type: String, val state: String)
+
+/**
+ * Désabonnement d'une newsletter, lu dans les en-têtes du mail. [page] est l'adresse à ouvrir quand l'expéditeur n'accepte
+ * pas le désabonnement en un clic ; null quand l'agent s'en charge seul.
+ */
+data class MailUnsubscribe(val page: String?)
 
 /**
  * Carte Mail. Tout texte vient du mail : il s'affiche tel quel, jamais en lien. [gmailUrl] n'existe que pour une
@@ -82,6 +89,8 @@ data class MailCardData(
     val action: MailActionData? = null,
     /** Erreur de la dernière action, affichée en haut de la carte. */
     val actionError: String? = null,
+    /** Présent seulement pour une newsletter dont l'expéditeur annonce un désabonnement. */
+    val unsubscribe: MailUnsubscribe? = null,
 )
 
 /** Les horizons du Plan où une tâche née d'un mail peut être rangée, dans l'ordre de leurs puces. */
@@ -131,6 +140,7 @@ object MailPayload {
                 MailActionData(type, state)
             },
             actionError = text(payload, "action_error"),
+            unsubscribe = (payload["unsubscribe"] as? JsonObject)?.let(::unsubscribe),
         )
     }
 
@@ -144,6 +154,12 @@ object MailPayload {
             .filter { it != MailOption.REPLY || hasGmail }
             .distinct()
         return known.takeIf { it.size in OPTIONS_MIN..OPTIONS_MAX }.orEmpty()
+    }
+
+    private fun unsubscribe(source: JsonObject): MailUnsubscribe? = when (text(source, "mode")) {
+        "one_click" -> MailUnsubscribe(page = null)
+        "link" -> text(source, "url")?.takeIf { it.startsWith("https://") }?.let(::MailUnsubscribe)
+        else -> null
     }
 
     private fun event(source: JsonObject): MailEventData? {

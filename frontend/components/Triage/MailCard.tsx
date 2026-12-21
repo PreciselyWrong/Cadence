@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { MailDecision, MailPayload } from '../../utils/triageService';
 import Button from '../Shared/ui/Button';
 import MailTaskForm from './MailTaskForm';
-import { DeckButton, deckButtons, DeckChoice, GMAIL } from './mailDeck';
+import {
+    DeckButton,
+    deckButtons,
+    DeckChoice,
+    GMAIL,
+    unsubscribePage,
+} from './mailDeck';
 
 const CHOICE_LABEL: Record<DeckChoice, [string, string]> = {
     draft: ['triage.deck.option.draft', 'Brouillon'],
@@ -68,7 +74,7 @@ const MailCard: React.FC<MailCardProps> = ({
         onDecide(
             decision,
             extra,
-            archive && decision !== 'later' && decision !== 'trash'
+            archive && !['later', 'trash', 'unsubscribe'].includes(decision)
         );
 
     const hasOptions = (payload.options ?? []).length > 0;
@@ -83,6 +89,12 @@ const MailCard: React.FC<MailCardProps> = ({
             window.open(replyUrl, '_blank', 'noopener,noreferrer');
         }
         decide(button.decision, button.payload);
+    };
+
+    const leaveNewsletter = () => {
+        const page = unsubscribePage(payload);
+        if (page) window.open(page, '_blank', 'noopener,noreferrer');
+        decide('unsubscribe');
     };
 
     return (
@@ -173,6 +185,17 @@ const MailCard: React.FC<MailCardProps> = ({
                         onClick={() => decide('trash')}
                     >
                         {t('triage.deck.option.trash', 'Supprimer')}
+                    </Button>
+                </div>
+            )}
+            {payload.unsubscribe && (
+                <div className="mt-2">
+                    <Button
+                        variant="secondary"
+                        size="md"
+                        onClick={leaveNewsletter}
+                    >
+                        {t('triage.mail.unsubscribe', 'Se désabonner')}
                     </Button>
                 </div>
             )}

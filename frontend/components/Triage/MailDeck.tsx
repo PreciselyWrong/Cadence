@@ -35,6 +35,7 @@ import {
     HeldDecision,
     initialDeck,
     taskPayload,
+    unsubscribePage,
 } from './mailDeck';
 import MailTaskForm from './MailTaskForm';
 import PluginActions from '../Plugins/PluginActions';
@@ -69,6 +70,7 @@ const DONE: Record<MailDecision, [string, string]> = {
     archive: ['triage.mail.archiveRequested', 'Archivage demandé'],
     trash: ['triage.mail.trashRequested', 'Suppression demandée'],
     dismiss: ['triage.mail.dismissed', 'Mail ignoré'],
+    unsubscribe: ['triage.mail.unsubscribeRequested', 'Désabonnement demandé'],
     note: ['triage.mail.noteSent', 'Renvoyé au Trieur'],
 };
 
@@ -86,7 +88,13 @@ const CHOICE: Record<DeckChoice, [Icon, string, string]> = {
 };
 
 // Putting off, archiving and dismissing push the card away to the left.
-const LEFT: MailDecision[] = ['later', 'archive', 'trash', 'dismiss'];
+const LEFT: MailDecision[] = [
+    'later',
+    'archive',
+    'trash',
+    'dismiss',
+    'unsubscribe',
+];
 
 const HORIZON_KEY: Record<string, string> = {
     week: 'week',
@@ -333,9 +341,14 @@ const MailDeck: React.FC<MailDeckProps> = ({
             archive:
                 archiveBox &&
                 archive &&
-                !['later', 'draft', 'archive', 'trash', 'note'].includes(
-                    decision
-                ),
+                ![
+                    'later',
+                    'draft',
+                    'archive',
+                    'trash',
+                    'unsubscribe',
+                    'note',
+                ].includes(decision),
             ...(alwaysArchive ? { alwaysArchive: true } : {}),
         };
         leave(direction, () => step({ type: 'decide', held }));
@@ -349,6 +362,12 @@ const MailDeck: React.FC<MailDeckProps> = ({
         if (!button) return;
         if (button.opensMail) openMail();
         decide(button.decision, button.payload);
+    };
+
+    const leaveNewsletter = () => {
+        const page = mail && unsubscribePage(mail);
+        if (page) window.open(page, '_blank', 'noopener,noreferrer');
+        decide('unsubscribe', {});
     };
 
     const sendNote = () => {
@@ -454,10 +473,15 @@ const MailDeck: React.FC<MailDeckProps> = ({
                           'triage.deck.actionFailedTrash',
                           'La suppression n’a pas abouti'
                       )
-                    : t(
-                          'triage.deck.actionFailed',
-                          'La dernière action n’a pas abouti'
-                      );
+                    : type === 'unsubscribe'
+                      ? t(
+                            'triage.deck.actionFailedUnsubscribe',
+                            'Le désabonnement n’a pas abouti : « Se désabonner » ouvre maintenant la page de l’expéditeur'
+                        )
+                      : t(
+                            'triage.deck.actionFailed',
+                            'La dernière action n’a pas abouti'
+                        );
         return { lead, code: mail.action_error };
     };
 
@@ -726,6 +750,18 @@ const MailDeck: React.FC<MailDeckProps> = ({
                                     onClick={() => decide('trash', {})}
                                 >
                                     {t('triage.deck.option.trash', 'Supprimer')}
+                                </Button>
+                            )}
+                            {mail.unsubscribe && (
+                                <Button
+                                    variant="secondary"
+                                    size="md"
+                                    onClick={leaveNewsletter}
+                                >
+                                    {t(
+                                        'triage.mail.unsubscribe',
+                                        'Se désabonner'
+                                    )}
                                 </Button>
                             )}
                             {chat && (

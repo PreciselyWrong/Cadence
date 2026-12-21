@@ -66,6 +66,14 @@ internal fun MailCardView(
     var archive by remember(card.mailUid) { mutableStateOf(false) }
     var creating by remember(card.mailUid) { mutableStateOf(false) }
     val decide = { decision: MailDecision, payload: JsonObject -> onDecide(decision, payload, archive, false) }
+    val unsubscribe: (@Composable () -> Unit)? = card.unsubscribe?.let { newsletter ->
+        {
+            SecondaryAction(stringResource(R.string.triage_mail_unsubscribe)) {
+                newsletter.page?.let(uriHandler::openUri)
+                decide(MailDecision.UNSUBSCRIBE, JsonObject(emptyMap()))
+            }
+        }
+    }
 
     Panel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -94,6 +102,7 @@ internal fun MailCardView(
             decide(advice.decision, advice.payload)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+            unsubscribe?.invoke()
             TertiaryAction(stringResource(R.string.triage_deck_edit_task)) { creating = true }
             if (card.sender != null) {
                 TertiaryAction(stringResource(R.string.triage_mail_always_archive)) {
@@ -126,6 +135,7 @@ internal fun MailCardView(
             if (card.replyFirst && reply != null) task() else reply?.invoke()
             SecondaryAction(stringResource(R.string.triage_mail_later)) { decide(MailDecision.LATER, JsonObject(emptyMap())) }
             SecondaryAction(stringResource(R.string.triage_mail_dismiss)) { decide(MailDecision.DISMISS, JsonObject(emptyMap())) }
+            unsubscribe?.invoke()
             SecondaryAction(stringResource(R.string.triage_deck_option_trash)) { decide(MailDecision.TRASH, JsonObject(emptyMap())) }
             if (card.sender != null) {
                 TertiaryAction(stringResource(R.string.triage_mail_always_archive)) {

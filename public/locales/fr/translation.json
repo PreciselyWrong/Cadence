@@ -416,7 +416,9 @@
       "postponed": "Revient demain",
       "dismissed": "Mail ignoré",
       "notArchived": "Pas archivé dans Gmail",
-      "eventRequested": "Rendez-vous demandé à l’agent"
+      "eventRequested": "Rendez-vous demandé à l’agent",
+      "unsubscribe": "Se désabonner",
+      "unsubscribeRequested": "Désabonnement demandé"
     },
     "linkLater": "Dans 30 jours",
     "linkArchive": "Archiver",
@@ -491,7 +493,8 @@
       "openMail": "Ouvrir le mail",
       "chat": "Discuter",
       "undo": "Annuler",
-      "keys": "Entrée ou → : conseil · 1–5 : choisir · ← : plus tard · ↓ : passer · Ctrl+Z : annuler · Échap : fermer"
+      "keys": "Entrée ou → : conseil · 1–5 : choisir · ← : plus tard · ↓ : passer · Ctrl+Z : annuler · Échap : fermer",
+      "actionFailedUnsubscribe": "Le désabonnement n’a pas abouti : « Se désabonner » ouvre maintenant la page de l’expéditeur"
     }
   },
   "outline": {

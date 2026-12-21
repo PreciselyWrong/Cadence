@@ -396,7 +396,9 @@
       "postponed": "Palaa huomenna",
       "dismissed": "Viesti ohitettu",
       "notArchived": "Ei arkistoitu Gmailiin",
-      "eventRequested": "Tapaaminen välitetty agentille"
+      "eventRequested": "Tapaaminen välitetty agentille",
+      "unsubscribe": "Peruuta tilaus",
+      "unsubscribeRequested": "Tilauksen peruutus pyydetty"
     },
     "linkLater": "30 päivän päästä",
     "linkArchive": "Arkistoi",
@@ -471,7 +473,8 @@
       "openMail": "Avaa viesti",
       "chat": "Keskustele",
       "undo": "Kumoa",
-      "keys": "Enter tai →: neuvo · 1–5: valitse · ←: myöhemmin · ↓: ohita · Ctrl+Z: kumoa · Esc: sulje"
+      "keys": "Enter tai →: neuvo · 1–5: valitse · ←: myöhemmin · ↓: ohita · Ctrl+Z: kumoa · Esc: sulje",
+      "actionFailedUnsubscribe": "Tilauksen peruutus ei onnistunut: ”Peruuta tilaus” avaa nyt lähettäjän sivun"
     }
   },
   "outline": {

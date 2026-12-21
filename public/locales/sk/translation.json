@@ -408,7 +408,9 @@
       "postponed": "Vráti sa zajtra",
       "dismissed": "Pošta ignorovaná",
       "notArchived": "Nearchivované v Gmaile",
-      "eventRequested": "Stretnutie odovzdané agentovi"
+      "eventRequested": "Stretnutie odovzdané agentovi",
+      "unsubscribe": "Odhlásiť odber",
+      "unsubscribeRequested": "Odhlásenie odberu vyžiadané"
     },
     "linkLater": "O 30 dní",
     "linkArchive": "Archivovať",
@@ -483,7 +485,8 @@
       "openMail": "Otvoriť e-mail",
       "chat": "Diskutovať",
       "undo": "Späť",
-      "keys": "Enter alebo →: rada · 1–5: vybrať · ←: neskôr · ↓: preskočiť · Ctrl+Z: späť · Esc: zavrieť"
+      "keys": "Enter alebo →: rada · 1–5: vybrať · ←: neskôr · ↓: preskočiť · Ctrl+Z: späť · Esc: zavrieť",
+      "actionFailedUnsubscribe": "Odhlásenie zlyhalo: „Odhlásiť odber“ teraz otvorí stránku odosielateľa"
     }
   },
   "outline": {

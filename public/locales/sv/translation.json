@@ -396,7 +396,9 @@
       "postponed": "Kommer tillbaka i morgon",
       "dismissed": "Mejl ignorerat",
       "notArchived": "Inte arkiverat i Gmail",
-      "eventRequested": "Möte skickat till agenten"
+      "eventRequested": "Möte skickat till agenten",
+      "unsubscribe": "Avsluta prenumeration",
+      "unsubscribeRequested": "Avslutad prenumeration begärd"
     },
     "linkLater": "Om 30 dagar",
     "linkArchive": "Arkivera",
@@ -471,7 +473,8 @@
       "openMail": "Öppna e-post",
       "chat": "Diskutera",
       "undo": "Ångra",
-      "keys": "Enter eller →: råd · 1–5: välj · ←: senare · ↓: hoppa över · Ctrl+Z: ångra · Esc: stäng"
+      "keys": "Enter eller →: råd · 1–5: välj · ←: senare · ↓: hoppa över · Ctrl+Z: ångra · Esc: stäng",
+      "actionFailedUnsubscribe": "Det gick inte att avsluta prenumerationen: ”Avsluta prenumeration” öppnar nu avsändarens sida"
     }
   },
   "outline": {

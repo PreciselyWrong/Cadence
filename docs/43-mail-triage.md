@@ -13,10 +13,10 @@ Mail that asks something of the user shows up as cards in the triage queue (`doc
 ## Rules
 
 - **The agent proposes, the user decides.** A card changes nothing until the user taps it, like every triage card.
-- **Only mail that needs an action.** The agent sends a card for a thread that asks for a reply, a task or a decision. Newsletters, notifications and receipts never become cards.
+- **What gets a card is the agent's choice.** At first only threads asking for a reply, a task or a decision; since contract v2 the agent may go through the whole inbox, newsletters included (see « Unsubscribe »).
 - **One card per thread.** Keyed on `(user, account, thread_id)`. A new message on a thread already pending updates its card; a thread already decided gets a new card only if a new message arrives after the decision.
 - **Summary first, full mail on demand.** A card holds the sender, subject and date, then the agent's useful summary (up to 500 characters, usually 2 to 3 lines): who wrote, what it concerns, what to do and by when. Line breaks are preserved. `excerpt` holds the complete mail as plain text, up to 20,000 characters; longer input is refused. It is folded by default under « Lire le mail »; the button unfolds the whole text and becomes « Réduire ». Prepared draft fields remain separate (`draft_excerpt` and v2 `draft`).
-- **Untrusted text.** Sender, subject, summary, full mail and draft excerpt are shown as plain text: no Markdown, no links. Control characters and the characters that reorder or hide text (bidi controls, zero-width) are dropped when stored. The only link is `gmail_url`, accepted only when it starts with `https://mail.google.com/`.
+- **Untrusted text.** Sender, subject, summary, full mail and draft excerpt are shown as plain text: no Markdown, no links. Control characters and the characters that reorder or hide text (bidi controls, zero-width) are dropped when stored. The only links are `gmail_url`, accepted only when it starts with `https://mail.google.com/`, and the sender's unsubscribe page (see « Unsubscribe »).
 - **Gmail writes stay narrow.** Cadence makes no Gmail write itself on a card decision. The legacy `archive` flag archives a thread through the restricted Gmail tool's `archive_thread`, only if that tool is configured (see Gmail gateway). The v2 draft and archive decisions only record a request: Hermes carries it out through its own Gmail gateway and reports back (`report_mail_action`). Sending always happens in Gmail, by the user.
 - **Short retention.** A decided card is deleted 30 days after its decision (daily compaction).
 
@@ -60,7 +60,7 @@ Triage item `type: mail`, `source: mail`, `action: decide_mail`, `payload`:
 | `resolve_mail` | `account`, `thread_id`. Closes a waiting card (pending or put off) when the agent sees the thread handled in Gmail (answered, archived by hand). |
 | `list_mail_cards` | Pending and recently decided cards, with their `decision` and `event`, so the agent does not propose a thread twice, learns from dismissals and finds the appointments still `requested`. |
 | `report_mail_event` | `account`, `thread_id`, `state: created \| failed`, `url?` (only `https://calendar.google.com/…` or `https://www.google.com/calendar/…`), `error?` (200 characters). Records what came of an accepted appointment on its card. Refused on a card not decided as `event`. |
-| `report_mail_action` | `account`, `thread_id`, `type: draft \| archive`, `ok`, `draft_url?`, `error?` (a code). Records what came of a requested draft or archive (v2, see « Contract v2 »). |
+| `report_mail_action` | `account`, `thread_id`, `type: draft \| archive \| trash \| unsubscribe`, `ok`, `draft_url?`, `error?` (a code). Records what came of a requested draft or archive (v2, see « Contract v2 »). |
 
 Every decision (not a replay of the same order) is also sent as the webhook and plugin event `mail.decided` (`docs/27-webhooks.md`), `data.mail`: `mail_uid`, `account`, `thread_id`, `subject`, `decision`, `task_uid`, `event`, `later_until`.
 
@@ -166,6 +166,13 @@ The « Trier mes mails » decks of the web and Android show the choices, the exc
 ## Notification « N mails à trier »
 
 When an agent creates or reopens a mail card (`propose_mail`), a per-user timer starts (2 minutes, `MAIL_READY_DELAY_MS`, `backend/modules/triage/mailReady.js`); each further card in the burst restarts it. When it fires, the cards with status `pending` are counted: none, and nothing is sent; otherwise the user's unread `mail_ready` notifications are dismissed and one is created: type `mail_ready`, title in the account's language: « 1 mail à trier » / « N mails à trier » for French, "1 mail to sort" / "N mails to sort" otherwise, level `info`, `sources` `desktop` and `mobile`, `data` `{ kind: 'mail_ready', count: N }`. A failure is logged (« Mail ready notification failed ») and never fails `propose_mail`. The web notification opens `/triage?deck=mail`, which opens the deck at once when mail cards wait, then drops the parameter.
+
+## Unsubscribe (2026-12-21)
+
+- **Card field.** `propose_mail` accepts `unsubscribe: { mode, url }`, copied by the gateway from the mail's `List-Unsubscribe` / `List-Unsubscribe-Post` headers, never by the agent nor from the mail's text. `mode` is `one_click` (the sender accepts a POST, RFC 8058) or `link`. Only an `https` address of a named host, without credentials or port, is kept; anything else is dropped and the card has no button. Column `mail_items.unsubscribe` (JSON, migration `20261221150000`).
+- **Decision `unsubscribe`** (400 on a card without the field, refused with the `archive` flag): card done, `action: { type: unsubscribe, state: requested }`. Cadence calls neither the sender nor Gmail. With `one_click` the gateway reads the address again in Gmail, sends the request, then archives the thread; with `link` the client opens the page in a new tab at the press and the gateway only archives the thread.
+- **Report.** `report_mail_action` with `type: unsubscribe`. `ok: true` also sets `archived_at`. `ok: false` reopens the card and turns `mode` into `link`, so the next press opens the sender's page.
+- **Clients.** « Se désabonner » on the deck and on the list card, web and Android, only when the field is there. « Annuler » works as for the other decisions, but a page already opened stays open.
 
 ## Sender rule (2026-11-15)
 

@@ -161,6 +161,7 @@ internal class TriageViewModel(application: Application) : AndroidViewModel(appl
                 MailDecision.DRAFT -> R.string.triage_mail_drafting
                 MailDecision.ARCHIVE -> R.string.triage_mail_archiving
                 MailDecision.TRASH -> R.string.triage_mail_trashing
+                MailDecision.UNSUBSCRIBE -> R.string.triage_mail_unsubscribing
                 MailDecision.NOTE -> R.string.triage_mail_noted
             },
         )

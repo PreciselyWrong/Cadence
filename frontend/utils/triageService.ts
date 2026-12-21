@@ -138,6 +138,8 @@ export interface MailPayload {
     recommended?: MailOption | null;
     draft?: { body: string } | null;
     excerpt?: string | null;
+    // How to leave the newsletter: the agent does it, or its page opens
+    unsubscribe?: { mode: 'one_click' | 'link'; url: string } | null;
     // What the last decision asked of the agent, and why it failed if it did
     action?: { type: string; state: string } | null;
     action_error?: string | null;
@@ -177,6 +179,7 @@ export type MailDecision =
     | 'archive'
     | 'trash'
     | 'dismiss'
+    | 'unsubscribe'
     // payload { text }: a word back to the agent, which takes the mail again
     | 'note';
 

@@ -410,7 +410,9 @@
       "postponed": "Wróci jutro",
       "dismissed": "Wiadomość zignorowana",
       "notArchived": "Nie zarchiwizowano w Gmailu",
-      "eventRequested": "Spotkanie przekazane agentowi"
+      "eventRequested": "Spotkanie przekazane agentowi",
+      "unsubscribe": "Wypisz się",
+      "unsubscribeRequested": "Zażądano wypisania"
     },
     "linkLater": "Za 30 dni",
     "linkArchive": "Archiwizuj",
@@ -485,7 +487,8 @@
       "openMail": "Otwórz wiadomość",
       "chat": "Porozmawiaj",
       "undo": "Cofnij",
-      "keys": "Enter lub →: rada · 1–5: wybierz · ←: później · ↓: pomiń · Ctrl+Z: cofnij · Esc: zamknij"
+      "keys": "Enter lub →: rada · 1–5: wybierz · ←: później · ↓: pomiń · Ctrl+Z: cofnij · Esc: zamknij",
+      "actionFailedUnsubscribe": "Wypisanie nie powiodło się: „Wypisz się” otwiera teraz stronę nadawcy"
     }
   },
   "outline": {

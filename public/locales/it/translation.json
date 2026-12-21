@@ -396,7 +396,9 @@
       "postponed": "Torna domani",
       "dismissed": "Mail ignorata",
       "notArchived": "Non archiviata in Gmail",
-      "eventRequested": "Appuntamento inviato all’agente"
+      "eventRequested": "Appuntamento inviato all’agente",
+      "unsubscribe": "Annulla iscrizione",
+      "unsubscribeRequested": "Annullamento iscrizione richiesto"
     },
     "linkLater": "Tra 30 giorni",
     "linkArchive": "Archivia",
@@ -471,7 +473,8 @@
       "openMail": "Apri la mail",
       "chat": "Discuti",
       "undo": "Annulla",
-      "keys": "Invio o →: consiglio · 1–5: scegli · ←: più tardi · ↓: salta · Ctrl+Z: annulla · Esc: chiudi"
+      "keys": "Invio o →: consiglio · 1–5: scegli · ←: più tardi · ↓: salta · Ctrl+Z: annulla · Esc: chiudi",
+      "actionFailedUnsubscribe": "L’annullamento non è riuscito: «Annulla iscrizione» ora apre la pagina del mittente"
     }
   },
   "outline": {

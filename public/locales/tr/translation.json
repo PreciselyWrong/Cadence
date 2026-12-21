@@ -396,7 +396,9 @@
       "postponed": "Yarın geri gelir",
       "dismissed": "E-posta yok sayıldı",
       "notArchived": "Gmail'de arşivlenmedi",
-      "eventRequested": "Randevu ajana iletildi"
+      "eventRequested": "Randevu ajana iletildi",
+      "unsubscribe": "Abonelikten çık",
+      "unsubscribeRequested": "Abonelikten çıkma istendi"
     },
     "linkLater": "30 gün sonra",
     "linkArchive": "Arşivle",
@@ -471,7 +473,8 @@
       "openMail": "Postayı aç",
       "chat": "Konuş",
       "undo": "Geri al",
-      "keys": "Enter veya →: öneri · 1–5: seç · ←: sonra · ↓: atla · Ctrl+Z: geri al · Esc: kapat"
+      "keys": "Enter veya →: öneri · 1–5: seç · ←: sonra · ↓: atla · Ctrl+Z: geri al · Esc: kapat",
+      "actionFailedUnsubscribe": "Abonelikten çıkılamadı: \"Abonelikten çık\" artık gönderenin sayfasını açar"
     }
   },
   "outline": {

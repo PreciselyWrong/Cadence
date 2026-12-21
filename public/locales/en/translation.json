@@ -396,7 +396,9 @@
       "postponed": "Back tomorrow",
       "dismissed": "Mail ignored",
       "notArchived": "Not archived in Gmail",
-      "eventRequested": "Appointment sent to the agent"
+      "eventRequested": "Appointment sent to the agent",
+      "unsubscribe": "Unsubscribe",
+      "unsubscribeRequested": "Unsubscribe requested"
     },
     "linkLater": "In 30 days",
     "linkArchive": "Archive",
@@ -471,7 +473,8 @@
       "openMail": "Open mail",
       "chat": "Chat",
       "undo": "Undo",
-      "keys": "Enter or →: advice · 1–5: choose · ←: later · ↓: skip · Ctrl+Z: undo · Esc: close"
+      "keys": "Enter or →: advice · 1–5: choose · ←: later · ↓: skip · Ctrl+Z: undo · Esc: close",
+      "actionFailedUnsubscribe": "Unsubscribing did not go through: \"Unsubscribe\" now opens the sender's page"
     }
   },
   "outline": {

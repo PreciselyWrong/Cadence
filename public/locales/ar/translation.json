@@ -416,7 +416,9 @@
       "postponed": "يعود غدًا",
       "dismissed": "تم تجاهل الرسالة",
       "notArchived": "لم تتم الأرشفة في Gmail",
-      "eventRequested": "أُرسل الموعد إلى الوكيل"
+      "eventRequested": "أُرسل الموعد إلى الوكيل",
+      "unsubscribe": "إلغاء الاشتراك",
+      "unsubscribeRequested": "تم طلب إلغاء الاشتراك"
     },
     "linkLater": "بعد 30 يومًا",
     "linkArchive": "أرشفة",
@@ -491,7 +493,8 @@
       "openMail": "فتح الرسالة",
       "chat": "مناقشة",
       "undo": "تراجع",
-      "keys": "Enter أو →: النصيحة · 1–5: اختيار · ←: لاحقًا · ↓: تخطٍّ · Ctrl+Z: تراجع · Esc: إغلاق"
+      "keys": "Enter أو →: النصيحة · 1–5: اختيار · ←: لاحقًا · ↓: تخطٍّ · Ctrl+Z: تراجع · Esc: إغلاق",
+      "actionFailedUnsubscribe": "تعذّر إلغاء الاشتراك: يفتح «إلغاء الاشتراك» الآن صفحة المرسل"
     }
   },
   "outline": {

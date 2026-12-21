@@ -40,9 +40,10 @@ const DECISIONS = new Set([
     'draft',
     'archive',
     'trash',
+    'unsubscribe',
     'note',
 ]);
-const ACTION_TYPES = new Set(['draft', 'archive', 'trash']);
+const ACTION_TYPES = new Set(['draft', 'archive', 'trash', 'unsubscribe']);
 const EVENT_STATES = new Set(['created', 'failed']);
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const HORIZON_FIELDS = {
@@ -71,6 +72,7 @@ const CARD_FIELDS = [
     'recommended',
     'draft',
     'excerpt',
+    'unsubscribe',
 ];
 const REOPEN = {
     status: 'pending',
@@ -252,6 +254,7 @@ async function listCards(user) {
             options: row.options ?? null,
             recommended: row.recommended ?? null,
             draft: row.draft ?? null,
+            unsubscribe: row.unsubscribe ?? null,
             excerpt: mailText(row.excerpt),
             action: row.action ?? null,
             action_error: row.action_error ?? null,
@@ -470,7 +473,7 @@ async function decide(
     }
     if (
         archive &&
-        (decision === 'archive' || decision === 'trash' || decision === 'note')
+        ['archive', 'trash', 'unsubscribe', 'note'].includes(decision)
     ) {
         throw new ValidationError('archive does not apply to this decision');
     }
@@ -566,6 +569,12 @@ function requestedAction(decision, row) {
     }
     if (decision === 'archive') return { type: 'archive', state: 'requested' };
     if (decision === 'trash') return { type: 'trash', state: 'requested' };
+    if (decision === 'unsubscribe') {
+        if (!row.unsubscribe) {
+            throw new ValidationError('this card has no unsubscribe link');
+        }
+        return { type: 'unsubscribe', state: 'requested' };
+    }
     return null;
 }
 
@@ -630,7 +639,9 @@ async function reportAction(user, input = {}) {
     if (!row) throw new NotFoundError('Mail card not found');
     const { type, ok } = input;
     if (!ACTION_TYPES.has(type)) {
-        throw new ValidationError('type must be draft, archive or trash');
+        throw new ValidationError(
+            'type must be draft, archive, trash or unsubscribe'
+        );
     }
     if (typeof ok !== 'boolean') {
         throw new ValidationError('ok must be true or false');
@@ -667,7 +678,10 @@ async function reportAction(user, input = {}) {
             },
             action_error: null,
         };
-        if (type === 'archive') changes.archived_at = new Date();
+        // The thread leaves the inbox once unsubscribed.
+        if (type === 'archive' || type === 'unsubscribe') {
+            changes.archived_at = new Date();
+        }
         await row.update(changes);
     } else {
         if (action.state === 'failed' && row.action_error === code) {
@@ -683,6 +697,10 @@ async function reportAction(user, input = {}) {
             later_until: null,
             action: { type, state: 'failed' },
             action_error: code,
+            // The sender refused the one-click request: its page is left.
+            ...(type === 'unsubscribe' && row.unsubscribe
+                ? { unsubscribe: { ...row.unsubscribe, mode: 'link' } }
+                : {}),
         });
     }
     return reported(row);

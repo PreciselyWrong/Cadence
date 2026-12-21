@@ -81,6 +81,8 @@
     <string name="triage_mail_drafting">Brouillon en préparation dans Gmail</string>
     <string name="triage_mail_archiving">Archivage demandé</string>
     <string name="triage_mail_trashing">Suppression demandée</string>
+    <string name="triage_mail_unsubscribe">Se désabonner</string>
+    <string name="triage_mail_unsubscribing">Désabonnement demandé</string>
     <string name="triage_mail_horizon_week">Cette semaine</string>
     <string name="triage_mail_horizon_next_week">Semaine prochaine</string>
     <string name="triage_mail_horizon_this_month">Ce mois-ci</string>

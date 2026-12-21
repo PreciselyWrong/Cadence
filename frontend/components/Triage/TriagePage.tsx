@@ -209,6 +209,10 @@ const TriagePage: React.FC = () => {
         ],
         archive: ['triage.mail.archiveRequested', 'Archivage demandé'],
         trash: ['triage.mail.trashRequested', 'Suppression demandée'],
+        unsubscribe: [
+            'triage.mail.unsubscribeRequested',
+            'Désabonnement demandé',
+        ],
         note: ['triage.mail.noteSent', 'Renvoyé au Trieur'],
     };
     // The decision stands even when Gmail did not archive the thread.

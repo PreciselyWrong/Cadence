@@ -396,7 +396,9 @@
       "postponed": "明天再显示",
       "dismissed": "已忽略邮件",
       "notArchived": "未在 Gmail 中归档",
-      "eventRequested": "已将约会交给代理"
+      "eventRequested": "已将约会交给代理",
+      "unsubscribe": "退订",
+      "unsubscribeRequested": "已请求退订"
     },
     "linkLater": "30 天后",
     "linkArchive": "归档",
@@ -471,7 +473,8 @@
       "openMail": "打开邮件",
       "chat": "讨论",
       "undo": "撤销",
-      "keys": "Enter 或 →：建议 · 1–5：选择 · ←：稍后 · ↓：跳过 · Ctrl+Z：撤销 · Esc：关闭"
+      "keys": "Enter 或 →：建议 · 1–5：选择 · ←：稍后 · ↓：跳过 · Ctrl+Z：撤销 · Esc：关闭",
+      "actionFailedUnsubscribe": "退订未成功：“退订”现在会打开发件人的页面"
     }
   },
   "outline": {

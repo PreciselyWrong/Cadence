@@ -263,6 +263,18 @@ class MailDeckTest {
     }
 
     @Test
+    fun `se désabonner n'ouvre une page que si l'expéditeur la demande`() {
+        fun newsletter(unsubscribe: String) = MailPayload.parse(
+            json.parseToJsonElement("""{"mail_uid":"m1","summary":"Promo","unsubscribe":$unsubscribe}""").jsonObject,
+        )!!.unsubscribe
+        assertEquals(MailUnsubscribe(page = null), newsletter("""{"mode":"one_click","url":"https://boutique.ch/u"}"""))
+        assertEquals(MailUnsubscribe(page = "https://boutique.ch/u"), newsletter("""{"mode":"link","url":"https://boutique.ch/u"}"""))
+        assertNull(newsletter("""{"mode":"link","url":"http://boutique.ch/u"}"""))
+        assertNull(newsletter("null"))
+        assertFalse(MailDecision.UNSUBSCRIBE.canArchive)
+    }
+
+    @Test
     fun `le paquet ordonne event puis draft ou reply puis task puis le reste, plus récent d'abord`() {
         fun mailItem(uid: String, receivedAt: String, extra: String): TriageItemDto {
             val payload = json.parseToJsonElement(
