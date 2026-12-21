@@ -3,16 +3,20 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main`, poussée, en prod en Cadence 2026.12.15.4 (image `536f26091`, version servie vérifiée, wiki publié) et Android 1.50.3 sur NicoApps (tag `android-v1.50.3`) | Arbre: `AGENTS.md` modifié, non commité, sans rapport
-Tests: flux live, rappels fermés (6), récurrences et synchro backend (106), frontend Today (162), Android live, ESLint et build verts ; synchro Android immédiate vérifiée sur le téléphone (2026-12-15)
-Bloqueur: aucun
-Prochaine action: aucune en cours ; voir Next
+Branche: `feat/moins-de-bruit`, locale, non poussée ni fusionnée ; `main` en prod | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Tests: frontend Calendar/Today/Upcoming/Triage (570), backend unitaires + calendar-feeds + triage (3032), Android `MailDeckTest` (27), ESLint et typage verts ; masquage d'un événement essayé dans le navigateur (2026-12-21)
+Bloqueur: accord de Nicolas pour fusionner et publier
+Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANGELOG.md`, `cadenceVersion`, publication web et Android
 
 ## Now
 
 
 ## Next
 
+- [x] Mails un par un : écran « N mails à archiver » retiré, web et Android #web #android
+- [x] Web : cocher un événement du calendrier le masque dans Cadence, « Annuler » et « Réafficher » dans Réglages › Agendas #web
+- [ ] Mettre en prod `feat/moins-de-bruit` (web et Android) #humain
+- [ ] `Projects.header.test.tsx` ne se charge plus : `liveUpdates.ts` importe `i18n`, absent du mock (déjà cassé sur `main`) #test
 - [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
 - [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
 - [x] Changelog de la prochaine mise en prod : les variables `TUDUDI_*` ne sont plus lues (compose Unraid vérifié le 2026-12-09 : aucune `TUDUDI_*`) #infra

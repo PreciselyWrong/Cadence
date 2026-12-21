@@ -65,6 +65,7 @@ import {
 } from '../../utils/dayService';
 import type { PlanOp } from '../../utils/dayService';
 import CalendarEventDetail from '../Calendar/CalendarEventDetail';
+import { useHideEvent } from '../Calendar/useHideEvent';
 import type { CalendarEvent } from '../../utils/calendarFeedsService';
 import { formatMinute, intlLocale, minuteOfDay } from '../DailyPlan/planUtils';
 import {
@@ -485,6 +486,8 @@ const UpcomingBoard: React.FC = () => {
         onDate: string;
     } | null>(null);
     const [eventsVersion, setEventsVersion] = useState(0);
+    const reloadEvents = useCallback(() => setEventsVersion((v) => v + 1), []);
+    const hideEvent = useHideEvent(reloadEvents);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [inboxChoice, setInboxChoice] = useState(loadInboxCollapsed);
     // One line until opened: the overdue cards no longer push the week down.
@@ -2542,6 +2545,7 @@ const UpcomingBoard: React.FC = () => {
             }
             drop={ghost}
             onOpenEvent={(event, onDate) => setEventDetail({ event, onDate })}
+            onHideEvent={hideEvent}
         />
     );
 
@@ -3440,6 +3444,9 @@ const UpcomingBoard: React.FC = () => {
                                                                       showCompleted={
                                                                           options.showCompleted
                                                                       }
+                                                                      onHideEvent={
+                                                                          hideEvent
+                                                                      }
                                                                       onOpenEvent={(
                                                                           event,
                                                                           onDate
@@ -3594,9 +3601,8 @@ const UpcomingBoard: React.FC = () => {
                                     event={eventDetail.event}
                                     onDate={eventDetail.onDate}
                                     onClose={() => setEventDetail(null)}
-                                    onChanged={() =>
-                                        setEventsVersion((v) => v + 1)
-                                    }
+                                    onChanged={reloadEvents}
+                                    onHide={hideEvent}
                                 />
                             )}
                             <DragOverlay dropAnimation={null}>

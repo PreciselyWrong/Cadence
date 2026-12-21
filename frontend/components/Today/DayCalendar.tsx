@@ -4,6 +4,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { FlagIcon } from '@heroicons/react/24/outline';
 import TaskCheckCircle from '../Task/TaskCheckCircle';
+import EventCheck from '../Calendar/EventCheck';
 import { CalendarEvent } from '../../utils/calendarFeedsService';
 import { formatMinute, SLOT_MINUTES, sideBySide } from '../DailyPlan/planUtils';
 import { DayLine } from './dayModel';
@@ -157,6 +158,7 @@ export interface DayCalendarProps {
     gridRef?: React.Ref<HTMLDivElement>;
     // A calendar event (not a task) was clicked.
     onOpenEvent?(event: CalendarEvent, date: string): void;
+    onHideEvent?(event: CalendarEvent): void;
     // Called from the "too narrow" notice to give the calendar more room.
     onWiden?(): void;
     // The task whose detail is open.
@@ -407,6 +409,7 @@ interface DayColumnProps {
     onMove(date: string, uid: string, start: number): void;
     onUnslot(date: string, uid: string): void;
     onOpenEvent?(event: CalendarEvent, date: string): void;
+    onHideEvent?(event: CalendarEvent): void;
     selectedUid?: string | null;
 }
 
@@ -424,6 +427,7 @@ const DayColumn: React.FC<DayColumnProps> = ({
     onMove,
     onUnslot,
     onOpenEvent,
+    onHideEvent,
     selectedUid,
 }) => {
     const { t } = useTranslation();
@@ -581,9 +585,9 @@ const DayColumn: React.FC<DayColumnProps> = ({
                     key={key}
                     onClick={() => onOpenEvent?.(event, date)}
                     aria-label={`${event.title}, ${timeRange(start, end)}`}
-                    className={`absolute overflow-hidden rounded-md px-2 py-1 text-left text-xs text-surface-on ${
-                        event.color ? '' : 'bg-surface-high'
-                    }`}
+                    className={`absolute flex flex-col items-stretch justify-start overflow-hidden rounded-md py-1 pr-2 text-left text-xs text-surface-on ${
+                        onHideEvent ? 'pl-7' : 'pl-2'
+                    } ${event.color ? '' : 'bg-surface-high'}`}
                     style={{
                         ...place(key),
                         top: offset(start),
@@ -604,6 +608,22 @@ const DayColumn: React.FC<DayColumnProps> = ({
                     )}
                 </button>
             ))}
+
+            {onHideEvent &&
+                eventBlocks.map(({ key, event, start }) => (
+                    <div
+                        key={`check:${key}`}
+                        className="pointer-events-none absolute"
+                        style={{ ...place(key), top: offset(start) }}
+                    >
+                        <EventCheck
+                            title={event.title}
+                            color={event.color}
+                            onCheck={() => onHideEvent(event)}
+                            className="pointer-events-auto absolute left-2 top-[7px]"
+                        />
+                    </div>
+                ))}
 
             {slotted.map((line) => (
                 <LineBlock
@@ -725,6 +745,7 @@ const DayCalendar: React.FC<DayCalendarProps> = ({
     drop,
     gridRef,
     onOpenEvent,
+    onHideEvent,
     onWiden,
     selectedUid,
 }) => {
@@ -931,6 +952,7 @@ const DayCalendar: React.FC<DayCalendarProps> = ({
                                 onMove={onMove}
                                 onUnslot={onUnslot}
                                 onOpenEvent={onOpenEvent}
+                                onHideEvent={onHideEvent}
                                 selectedUid={selectedUid}
                             />
                         ))}

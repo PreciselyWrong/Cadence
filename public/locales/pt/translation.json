@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} e-mails para arquivar",
-      "hint": "O Triador não vê nada a fazer. Desmarque os que quer manter.",
-      "archive": "Arquivar {{count}}",
-      "oneByOne": "Ver um por um",
-      "done": "{{count}} arquivamentos pedidos"
-    },
     "settings": {
       "mailRules": "Remetentes sempre arquivados",
       "noMailRules": "Nenhum remetente.",
@@ -2924,6 +2917,14 @@
     "done": "Concluído"
   },
   "calendar": {
+    "hidden": {
+      "action": "Feito, ocultar",
+      "check": "Feito, ocultar: {{title}}",
+      "done": "Evento feito, oculto aqui",
+      "error": "Não foi possível atualizar o evento. Tente novamente.",
+      "title": "Eventos ocultos",
+      "restore": "Mostrar novamente"
+    },
     "feed": {
       "edit": "Editar",
       "openGoogle": "Abrir no Google Agenda",

@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} 封邮件待归档",
-      "hint": "分拣员认为无需处理。取消勾选要保留的邮件。",
-      "archive": "归档 {{count}} 封",
-      "oneByOne": "逐封查看",
-      "done": "已请求归档 {{count}} 封"
-    },
     "settings": {
       "mailRules": "始终归档的发件人",
       "noMailRules": "暂无发件人。",
@@ -2921,6 +2914,14 @@
     "done": "完成"
   },
   "calendar": {
+    "hidden": {
+      "action": "完成并隐藏",
+      "check": "完成并隐藏：{{title}}",
+      "done": "活动已完成，已在此处隐藏",
+      "error": "无法更新此活动，请重试。",
+      "title": "已隐藏的活动",
+      "restore": "重新显示"
+    },
     "feed": {
       "edit": "编辑",
       "openGoogle": "在 Google 日历中打开",

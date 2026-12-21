@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} mejl att arkivera",
-      "hint": "Sorteraren ser inget att göra. Avmarkera dem du vill behålla.",
-      "archive": "Arkivera {{count}}",
-      "oneByOne": "Gå igenom dem en i taget",
-      "done": "{{count}} arkiveringar begärda"
-    },
     "settings": {
       "mailRules": "Avsändare som alltid arkiveras",
       "noMailRules": "Ingen avsändare.",
@@ -2921,6 +2914,14 @@
     "done": "Klar"
   },
   "calendar": {
+    "hidden": {
+      "action": "Klar, dölj",
+      "check": "Klar, dölj: {{title}}",
+      "done": "Händelsen klar, dold här",
+      "error": "Det gick inte att uppdatera händelsen. Försök igen.",
+      "title": "Dolda händelser",
+      "restore": "Visa igen"
+    },
     "feed": {
       "edit": "Redigera",
       "openGoogle": "Öppna i Google Kalender",

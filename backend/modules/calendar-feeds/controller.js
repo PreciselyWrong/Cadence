@@ -1,6 +1,7 @@
 'use strict';
 
 const calendarFeedsService = require('./service');
+const hiddenEvents = require('./hiddenEvents');
 const { UnauthorizedError } = require('../../shared/errors');
 
 function requireUser(req) {
@@ -47,6 +48,35 @@ const calendarFeedsController = {
         try {
             const user = requireUser(req);
             await calendarFeedsService.remove(user.id, req.params.uid);
+            res.status(204).end();
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async hiddenEvents(req, res, next) {
+        try {
+            const user = requireUser(req);
+            res.json({ events: await hiddenEvents.list(user.id) });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async hideEvent(req, res, next) {
+        try {
+            const user = requireUser(req);
+            const event = await hiddenEvents.hide(user.id, req.body);
+            res.status(201).json({ event });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async restoreEvent(req, res, next) {
+        try {
+            const user = requireUser(req);
+            await hiddenEvents.restore(user.id, req.params.uid);
             res.status(204).end();
         } catch (err) {
             next(err);

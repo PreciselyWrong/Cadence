@@ -1,3 +1,4 @@
+import EventCheck from '../Calendar/EventCheck';
 import React, { useRef, useState } from 'react';
 import { CalendarIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { AgendaEvent, dayAgenda } from './dayAgenda';
@@ -49,6 +50,7 @@ export interface DayColumnProps {
         source?: CalendarEvent;
     }[];
     onOpenEvent?(event: CalendarEvent, date: string): void;
+    onHideEvent?(event: CalendarEvent): void;
     // Minutes the viewer has free that day; the header shows the load against it.
     availableMinutes?: number;
     // First day of the week, 0 (Sunday) to 6; the ISO week is labelled above it.
@@ -87,6 +89,7 @@ const DayColumn: React.FC<DayColumnProps> = ({
     onToggle,
     onToggleSubtask,
     onOpenEvent,
+    onHideEvent,
 }) => {
     const { t, i18n } = useTranslation();
     const [draft, setDraft] = useState('');
@@ -225,7 +228,9 @@ const DayColumn: React.FC<DayColumnProps> = ({
                     aria-hidden="true"
                     data-testid="event-mark"
                     style={{ color: source?.color || undefined }}
-                    className="mt-px h-[18px] w-[18px] shrink-0 text-primary"
+                    className={`mt-px h-[18px] w-[18px] shrink-0 text-primary ${
+                        source && onHideEvent ? 'invisible' : ''
+                    }`}
                 />
                 <span className="min-w-0 flex-1">
                     <span className="block break-words text-body-m font-medium leading-5 text-surface-on">
@@ -246,7 +251,16 @@ const DayColumn: React.FC<DayColumnProps> = ({
                 key={`event-${event.title}-${event.start ?? 'day'}-${i ?? ''}`}
                 role="listitem"
                 data-testid="day-event"
+                className="relative"
             >
+                {source && onHideEvent && (
+                    <EventCheck
+                        title={event.title}
+                        color={source.color}
+                        onCheck={() => onHideEvent(source)}
+                        className="absolute left-[14px] top-[15px]"
+                    />
+                )}
                 {source && onOpenEvent ? (
                     <button
                         type="button"

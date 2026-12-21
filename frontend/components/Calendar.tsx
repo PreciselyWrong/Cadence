@@ -1,7 +1,7 @@
 import SegmentedTabs from './Shared/ui/SegmentedTabs';
 import { PALETTE } from '../constants/colorPalette';
 import OverflowMenu from './Shared/OverflowMenu';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import PageHeader from './Shared/ui/PageHeader';
 import PageShell, { PAGE_GUTTER } from './Shared/ui/PageShell';
@@ -37,6 +37,7 @@ import GoogleEventModal, {
 } from './Calendar/GoogleEventModal';
 import SlotChoiceDialog from './Calendar/SlotChoiceDialog';
 import FeedEventPopover, { FeedEventDetail } from './Calendar/FeedEventPopover';
+import { useHideEvent } from './Calendar/useHideEvent';
 import { slotTaskInput } from './Calendar/slotTask';
 import { createTask } from '../utils/tasksService';
 import { useToast } from './Shared/ToastContext';
@@ -132,20 +133,25 @@ const feedEventToCalendarEvent = (event: CalendarRangeEvent): CalendarEvent => {
         color: event.color || undefined,
         feedUid: event.feed_uid,
         allDay: !!event.all_day,
+        toHide: {
+            title: event.title,
+            start: event.start,
+            end: event.end,
+            all_day: !!event.all_day,
+        },
     };
-    if (event.source !== 'google') {
-        const feedDetail: FeedEventDetail = {
-            title: shown.title,
-            calendarName: event.feed_name,
-            day: localDate(event.date),
-            start: event.all_day ? null : start,
-            end: event.all_day ? null : end,
-            allDay: !!event.all_day,
-            location: event.location ?? null,
-            description: event.description ?? null,
-        };
-        return { ...shown, feedDetail };
-    }
+    const feedDetail: FeedEventDetail = {
+        title: shown.title,
+        calendarName: event.feed_name,
+        day: localDate(event.date),
+        start: event.all_day ? null : start,
+        end: event.all_day ? null : end,
+        allDay: !!event.all_day,
+        location: event.location ?? null,
+        description: event.description ?? null,
+        htmlLink: event.html_link ?? null,
+    };
+    if (event.source !== 'google') return { ...shown, feedDetail };
     if (!event.calendar_uid || !event.event_id) {
         return shown;
     }
@@ -158,6 +164,7 @@ const feedEventToCalendarEvent = (event: CalendarRangeEvent): CalendarEvent => {
     return {
         ...shown,
         id: `gevt-${event.calendar_uid}-${event.event_id}-${event.date}-${event.start_minute ?? 'all-day'}`,
+        feedDetail,
         editable: !!event.editable,
         resize: event.editable && singleDay ? 'due' : undefined,
         google: {
@@ -266,11 +273,15 @@ const Calendar: React.FC = () => {
     const [googleStatus, setGoogleStatus] = useState<GoogleStatus | null>(null);
     const [slotStart, setSlotStart] = useState<Date | null>(null);
     const [feedDetail, setFeedDetail] = useState<FeedEventDetail | null>(null);
+    // The event open in the card or the editor, to check it off from there.
+    const [openEvent, setOpenEvent] = useState<CalendarEvent | null>(null);
     const [googleDraft, setGoogleDraft] = useState<GoogleEventDraft | null>(
         null
     );
     // Bumped to reload calendar events after a change.
     const [feedsVersion, setFeedsVersion] = useState(0);
+    const reloadFeeds = useCallback(() => setFeedsVersion((v) => v + 1), []);
+    const hideEvent = useHideEvent(reloadFeeds);
     const [isArrangeOpen, setIsArrangeOpen] = useState(false);
     const [options, setOptions] = useState<CalendarOptions>(
         DEFAULT_CALENDAR_OPTIONS
@@ -760,13 +771,8 @@ const Calendar: React.FC = () => {
             navigate(`/habit/${event.habitUid}`);
             return;
         }
-        if (event.google) {
-            if (!event.editable) {
-                if (event.google.htmlLink) {
-                    window.open(event.google.htmlLink, '_blank', 'noopener');
-                }
-                return;
-            }
+        setOpenEvent(event);
+        if (event.google && event.editable) {
             const google = event.google;
             setGoogleDraft({
                 calendarUid: google.calendarUid,
@@ -1353,6 +1359,14 @@ const Calendar: React.FC = () => {
                         <FeedEventPopover
                             detail={feedDetail}
                             onClose={() => setFeedDetail(null)}
+                            onHide={
+                                openEvent?.toHide
+                                    ? () => {
+                                          setFeedDetail(null);
+                                          void hideEvent(openEvent.toHide!);
+                                      }
+                                    : undefined
+                            }
                         />
                     )}
 
@@ -1375,6 +1389,14 @@ const Calendar: React.FC = () => {
                             draft={googleDraft}
                             calendars={googleCalendars}
                             onClose={() => setGoogleDraft(null)}
+                            onHide={
+                                googleDraft.eventId && openEvent?.toHide
+                                    ? () => {
+                                          setGoogleDraft(null);
+                                          void hideEvent(openEvent.toHide!);
+                                      }
+                                    : undefined
+                            }
                             onSave={async (calendarUid, input) => {
                                 if (
                                     googleDraft.eventId &&

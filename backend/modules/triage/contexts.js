@@ -238,7 +238,8 @@ async function deadUids(user, rows, { now, timezone, today, lookaheadDays }) {
             user,
             from,
             to,
-            [feed]
+            [feed],
+            { includeHidden: true }
         );
         if (errors.length > 0) continue;
         const present = new Set(

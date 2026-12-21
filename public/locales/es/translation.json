@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} correos para archivar",
-      "hint": "El Clasificador no ve nada que hacer. Desmarca los que quieras conservar.",
-      "archive": "Archivar {{count}}",
-      "oneByOne": "Verlos uno a uno",
-      "done": "{{count}} archivados solicitados"
-    },
     "settings": {
       "mailRules": "Remitentes siempre archivados",
       "noMailRules": "Ningún remitente.",
@@ -2885,6 +2878,14 @@
     "done": "Hecho"
   },
   "calendar": {
+    "hidden": {
+      "action": "Hecho, ocultar",
+      "check": "Hecho, ocultar: {{title}}",
+      "done": "Evento hecho, oculto aquí",
+      "error": "No se pudo actualizar el evento. Inténtalo de nuevo.",
+      "title": "Eventos ocultos",
+      "restore": "Volver a mostrar"
+    },
     "feed": {
       "edit": "Editar",
       "openGoogle": "Abrir en Google Calendar",

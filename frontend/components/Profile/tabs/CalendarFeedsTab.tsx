@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { useToast } from '../../Shared/ToastContext';
 import CalendarFeedsManager from '../../CalendarFeeds/CalendarFeedsManager';
+import HiddenEventsSection from '../../CalendarFeeds/HiddenEventsSection';
 import {
     CalendarFeed,
     fetchCalendarFeeds,
@@ -63,6 +64,7 @@ const CalendarFeedsTab: React.FC<CalendarFeedsTabProps> = ({ isActive }) => {
                 googleStatus={googleStatus}
                 onGoogleStatusChange={setGoogleStatus}
             />
+            <HiddenEventsSection />
         </div>
     );
 };

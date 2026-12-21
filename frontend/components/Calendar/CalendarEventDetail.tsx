@@ -47,6 +47,7 @@ interface CalendarEventDetailProps {
     onClose: () => void;
     // After a save or a delete, so the page reloads its events.
     onChanged: () => void;
+    onHide?: (event: CalendarEvent) => void;
 }
 
 // What a click on an event opens, on every page that draws a calendar: the
@@ -57,6 +58,7 @@ const CalendarEventDetail: React.FC<CalendarEventDetailProps> = ({
     onDate,
     onClose,
     onChanged,
+    onHide,
 }) => {
     const draft = editableGoogleDraft(event);
     // A click shows the event; the editor opens only on « Edit ».
@@ -94,6 +96,14 @@ const CalendarEventDetail: React.FC<CalendarEventDetailProps> = ({
             }}
             onClose={onClose}
             onEdit={draft ? () => setEditing(true) : undefined}
+            onHide={
+                onHide
+                    ? () => {
+                          onClose();
+                          onHide(event);
+                      }
+                    : undefined
+            }
         />
     );
 };

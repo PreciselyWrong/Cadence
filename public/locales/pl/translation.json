@@ -347,13 +347,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} maili do archiwizacji",
-      "hint": "Sortownik nie widzi nic do zrobienia. Odznacz te, które chcesz zachować.",
-      "archive": "Archiwizuj {{count}}",
-      "oneByOne": "Przejrzyj po kolei",
-      "done": "Zlecono archiwizację: {{count}}"
-    },
     "settings": {
       "mailRules": "Zawsze archiwizowani nadawcy",
       "noMailRules": "Brak nadawcy.",
@@ -2967,6 +2960,14 @@
     "done": "Zrobione"
   },
   "calendar": {
+    "hidden": {
+      "action": "Zrobione, ukryj",
+      "check": "Zrobione, ukryj: {{title}}",
+      "done": "Wydarzenie zrobione, ukryte tutaj",
+      "error": "Nie udało się zaktualizować wydarzenia. Spróbuj ponownie.",
+      "title": "Ukryte wydarzenia",
+      "restore": "Pokaż ponownie"
+    },
     "feed": {
       "edit": "Edytuj",
       "openGoogle": "Otwórz w Kalendarzu Google",

@@ -353,13 +353,6 @@
     "legendProject": "Résumé du projet"
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} mails à archiver",
-      "hint": "Le Trieur n’y voit rien à faire. Décoche ceux à garder.",
-      "archive": "Archiver les {{count}}",
-      "oneByOne": "Les voir un par un",
-      "done": "{{count}} archivages demandés"
-    },
     "settings": {
       "mailRules": "Expéditeurs toujours archivés",
       "noMailRules": "Aucun expéditeur.",
@@ -2949,6 +2942,14 @@
     "done": "Fait"
   },
   "calendar": {
+    "hidden": {
+      "action": "Fait, masquer",
+      "check": "Fait, masquer : {{title}}",
+      "done": "Événement fait, masqué ici",
+      "error": "Impossible de modifier cet événement. Réessaie.",
+      "title": "Événements masqués",
+      "restore": "Réafficher"
+    },
     "feed": {
       "edit": "Modifier",
       "openGoogle": "Ouvrir dans Google Agenda",

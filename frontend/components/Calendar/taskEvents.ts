@@ -1,3 +1,4 @@
+import type { EventToHide } from '../../utils/calendarFeedsService';
 import {
     addDays,
     addMinutes,
@@ -36,6 +37,8 @@ export interface CalendarEvent {
     editable?: boolean;
     // An event of an ICS feed: read-only, its details open in a popover.
     feedDetail?: FeedEventDetail;
+    // What checks a calendar event off (it leaves Cadence, not its calendar).
+    toHide?: EventToHide;
     google?: {
         calendarUid: string;
         eventId: string;

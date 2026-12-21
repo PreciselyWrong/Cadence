@@ -94,10 +94,6 @@ Keys are ignored while you are typing in a field.
 
 **Gmail from the phone.** Android opens Gmail **in the browser** (the mobile site), not in the app: the Gmail app ignores the thread's address and opens its inbox.
 
-## Archive the noise in one gesture
-
-When the deck opens with at least two cards for which the agent advises archiving, it starts with a "**N emails to archive**" screen: one line per mail (sender · subject, summary), all ticked, with **Archive N** and **Go through them one by one**. Unticked cards stay in the deck. The screen only appears once per opening. There is no undo: the ticked list is the confirmation, and an archived thread stays in Gmail's "All Mail".
-
 ## Always archive this sender
 
 On a card (deck or list), "**Always archive this sender**" saves a rule for the address (lowercased) and archives the card. After that, a mail from this sender has **no card anymore**: it is archived directly at the agent's next pass, without a notification. The rules are managed in Profile › To sort ("Always-archived senders", "Remove" button) and in Réglages › À trier (Settings › To sort) on Android ("Expéditeurs archivés automatiquement" (Automatically archived senders)). Offline, the list is unavailable.

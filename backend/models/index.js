@@ -112,6 +112,7 @@ const BriefProposal = require('./brief_proposal')(sequelize);
 const TaskTriage = require('./task_triage')(sequelize);
 const MailItem = require('./mail_item')(sequelize);
 const MailSenderRule = require('./mail_sender_rule')(sequelize);
+const HiddenCalendarEvent = require('./hidden_calendar_event')(sequelize);
 const AgentDecision = require('./agent_decision')(sequelize);
 const Proposal = require('./proposal')(sequelize);
 const { AutoClassifyItem, AutoClassifyChange, AutoClassifySuggestion } =
@@ -815,6 +816,7 @@ module.exports = {
     TaskTriage,
     MailItem,
     MailSenderRule,
+    HiddenCalendarEvent,
     AgentDecision,
     Proposal,
     AutoClassifyItem,

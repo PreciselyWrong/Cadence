@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} emails to archive",
-      "hint": "The Sorter sees nothing to do. Uncheck the ones to keep.",
-      "archive": "Archive {{count}}",
-      "oneByOne": "Go through them one by one",
-      "done": "{{count}} archive requests sent"
-    },
     "settings": {
       "mailRules": "Always-archived senders",
       "noMailRules": "No sender.",
@@ -3106,6 +3099,14 @@
     "done": "Done"
   },
   "calendar": {
+    "hidden": {
+      "action": "Done, hide",
+      "check": "Done, hide: {{title}}",
+      "done": "Event done, hidden here",
+      "error": "Could not update this event. Try again.",
+      "title": "Hidden events",
+      "restore": "Show again"
+    },
     "feed": {
       "edit": "Edit",
       "openGoogle": "Open in Google Calendar",

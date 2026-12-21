@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} email cần lưu trữ",
-      "hint": "Bộ phân loại không thấy việc cần làm. Bỏ chọn những thư muốn giữ.",
-      "archive": "Lưu trữ {{count}}",
-      "oneByOne": "Xem từng thư",
-      "done": "Đã yêu cầu lưu trữ {{count}}"
-    },
     "settings": {
       "mailRules": "Người gửi luôn lưu trữ",
       "noMailRules": "Không có người gửi.",
@@ -2921,6 +2914,14 @@
     "done": "Hoàn thành"
   },
   "calendar": {
+    "hidden": {
+      "action": "Xong, ẩn",
+      "check": "Xong, ẩn: {{title}}",
+      "done": "Sự kiện đã xong, được ẩn tại đây",
+      "error": "Không thể cập nhật sự kiện. Hãy thử lại.",
+      "title": "Sự kiện đã ẩn",
+      "restore": "Hiện lại"
+    },
     "feed": {
       "edit": "Sửa",
       "openGoogle": "Mở trong Google Lịch",

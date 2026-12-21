@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} viestiä arkistoitavaksi",
-      "hint": "Lajittelija ei näe tehtävää. Poista valinta niistä, jotka haluat pitää.",
-      "archive": "Arkistoi {{count}}",
-      "oneByOne": "Käy läpi yksi kerrallaan",
-      "done": "{{count}} arkistointia pyydetty"
-    },
     "settings": {
       "mailRules": "Aina arkistoitavat lähettäjät",
       "noMailRules": "Ei lähettäjiä.",
@@ -2921,6 +2914,14 @@
     "done": "Valmis"
   },
   "calendar": {
+    "hidden": {
+      "action": "Valmis, piilota",
+      "check": "Valmis, piilota: {{title}}",
+      "done": "Tapahtuma valmis, piilotettu täällä",
+      "error": "Tapahtumaa ei voitu päivittää. Yritä uudelleen.",
+      "title": "Piilotetut tapahtumat",
+      "restore": "Näytä uudelleen"
+    },
     "feed": {
       "edit": "Muokkaa",
       "openGoogle": "Avaa Google Kalenterissa",

@@ -26,9 +26,6 @@ object MailDeck {
     /** Longueur maximale d'une remarque « Répondre par un mot ». */
     const val NOTE_MAX_LENGTH = 500
 
-    /** Sous ce seuil, archiver un par un dans le paquet est aussi rapide. */
-    const val BATCH_MIN = 2
-
     private val EMPTY = JsonObject(emptyMap())
 
     /**
@@ -68,20 +65,6 @@ object MailDeck {
         if (receivedAt.isNullOrBlank()) return Long.MAX_VALUE
         val epoch = runCatching { Instant.parse(receivedAt).toEpochMilli() }.getOrNull() ?: return Long.MAX_VALUE
         return -epoch
-    }
-
-    /**
-     * Les cartes que l'agent conseille d'archiver (newsletters, reçus…), proposées ensemble à l'ouverture : un geste
-     * pour le bruit, puis l'essentiel. Une carte dont la dernière action a échoué reste dans le paquet, où son erreur
-     * s'affiche.
-     */
-    fun archiveBatch(cards: List<Pair<TriageItemDto, MailCardData>>): List<Pair<TriageItemDto, MailCardData>> {
-        val batch = cards.filter { (_, card) ->
-            card.recommended == MailOption.ARCHIVE &&
-                MailOption.ARCHIVE in card.options &&
-                card.actionError == null
-        }
-        return if (batch.size >= BATCH_MIN) batch else emptyList()
     }
 
     /** Le conseil d'un glissement droit : l'option recommandée, sinon la première ; sans options, l'ancien conseil. */

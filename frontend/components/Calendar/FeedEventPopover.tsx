@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import {
     ArrowTopRightOnSquareIcon,
     CalendarDaysIcon,
+    CheckIcon,
     ClipboardDocumentIcon,
     MapPinIcon,
     PencilSquareIcon,
@@ -34,6 +35,8 @@ interface FeedEventPopoverProps {
     onClose: () => void;
     // A writable event: « Edit » opens the editor.
     onEdit?: () => void;
+    // Checks the event off: it leaves Cadence, not its calendar.
+    onHide?: () => void;
 }
 
 // What a click on an event shows first, on every page: what it says and
@@ -42,6 +45,7 @@ const FeedEventPopover: React.FC<FeedEventPopoverProps> = ({
     detail,
     onClose,
     onEdit,
+    onHide,
 }) => {
     const { t } = useTranslation();
     const { showSuccessToast, showErrorToast } = useToast();
@@ -150,7 +154,7 @@ const FeedEventPopover: React.FC<FeedEventPopoverProps> = ({
                         </p>
                     )}
                 </div>
-                {(meetingLink || detail.htmlLink || onEdit) && (
+                {(meetingLink || detail.htmlLink || onEdit || onHide) && (
                     <div className="flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/60 px-5 py-3">
                         {detail.htmlLink && (
                             <a
@@ -168,6 +172,15 @@ const FeedEventPopover: React.FC<FeedEventPopoverProps> = ({
                                     className="h-3.5 w-3.5"
                                 />
                             </a>
+                        )}
+                        {onHide && (
+                            <Button variant="secondary" onClick={onHide}>
+                                <CheckIcon
+                                    aria-hidden="true"
+                                    className="h-4 w-4"
+                                />
+                                {t('calendar.hidden.action', 'Done, hide')}
+                            </Button>
                         )}
                         {onEdit && (
                             <Button variant="secondary" onClick={onEdit}>

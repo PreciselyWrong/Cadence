@@ -34,7 +34,7 @@ Each task appears **only once**. A subtask whose date falls on that day is liste
 
 A row shows the time (minutes in small), the round checkbox, the title, then a row of chips: project, two tags, duration and end time ("30 min → 9:30") or duration and due date. The task **in progress** is tinted. Nothing appears on a simple hover; actions come on right click, or from the "⋯" button of the selected row.
 
-- **Clicking a row or a calendar block** opens the panel **below the page** (`?task=`); the row stays selected. A click on an agenda event opens its read-only panel (see [Agenda and Calendar](Agenda-and-Calendar)).
+- **Clicking a row or a calendar block** opens the panel **below the page** (`?task=`); the row stays selected. A click on an agenda event opens its read-only panel; its round check hides it from Cadence (see [Agenda and Calendar](Agenda-and-Calendar)).
 - The **row menu** (right click) offers: "Plan at the next free time", "Remove the time", "Move to tomorrow", "Move to next week", "Take off this day", "Open", then the common task menu (see [Tasks](Tasks)).
 - The **"Details"** button in the header unfolds, under each row, the description and the subtasks.
 - **"Hide completed"** ("⋯" menu) hides what is done, including habits already done.

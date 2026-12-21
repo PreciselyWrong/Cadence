@@ -85,6 +85,7 @@ import {
     TimelineFree,
 } from './todayTimeline';
 import CalendarEventDetail from '../Calendar/CalendarEventDetail';
+import { useHideEvent } from '../Calendar/useHideEvent';
 import DayCalendar, {
     DayColumnData,
     PX_PER_MINUTE,
@@ -659,6 +660,7 @@ const NewToday: React.FC = () => {
 
     // A recurring task done for this day has already moved on to its next
     // date: toggling it here would complete that next occurrence.
+    const hideEvent = useHideEvent(reload);
     const toggleLine = (line: DayLine) => {
         if (line.done && !isTaskDone(line.task.status)) return;
         void toggle(line.task);
@@ -1227,6 +1229,7 @@ const NewToday: React.FC = () => {
             timeline={timeline}
             onPlaceHere={placeHere}
             onOpenEvent={(event) => setEventDetail({ event, onDate: date })}
+            onHideEvent={hideEvent}
             dateOfDay={date}
             currentUid={current?.uid ?? null}
             selectedUid={openTaskUid}
@@ -1461,6 +1464,7 @@ const NewToday: React.FC = () => {
                     : null
             }
             onOpenEvent={(event, onDate) => setEventDetail({ event, onDate })}
+            onHideEvent={hideEvent}
         />
     );
 
@@ -1542,6 +1546,7 @@ const NewToday: React.FC = () => {
                     onDate={eventDetail.onDate}
                     onClose={() => setEventDetail(null)}
                     onChanged={() => void reload()}
+                    onHide={hideEvent}
                 />
             )}
             <OverdueReplanSheet

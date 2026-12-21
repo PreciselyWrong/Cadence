@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "Arşivlenecek {{count}} e-posta",
-      "hint": "Sıralayıcı yapılacak bir şey görmüyor. Saklamak istediklerinin işaretini kaldır.",
-      "archive": "{{count}} tanesini arşivle",
-      "oneByOne": "Tek tek gör",
-      "done": "{{count}} arşivleme istendi"
-    },
     "settings": {
       "mailRules": "Her zaman arşivlenen gönderenler",
       "noMailRules": "Gönderen yok.",
@@ -2921,6 +2914,14 @@
     "done": "Tamamlandı"
   },
   "calendar": {
+    "hidden": {
+      "action": "Bitti, gizle",
+      "check": "Bitti, gizle: {{title}}",
+      "done": "Etkinlik bitti, burada gizlendi",
+      "error": "Etkinlik güncellenemedi. Tekrar deneyin.",
+      "title": "Gizli etkinlikler",
+      "restore": "Yeniden göster"
+    },
     "feed": {
       "edit": "Düzenle",
       "openGoogle": "Google Takvim'de aç",

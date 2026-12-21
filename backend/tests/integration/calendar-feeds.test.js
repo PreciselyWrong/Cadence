@@ -126,6 +126,98 @@ describe('Calendar feed routes', () => {
         });
     });
 
+    describe('events checked off', () => {
+        const eventsOf = async () =>
+            (await agent.get(`/api/calendar-feeds/events?date=${today}`)).body
+                .events;
+        const rangeOf = async () =>
+            (
+                await agent.get(
+                    `/api/calendar-feeds/events?start=${today}&end=${today}`
+                )
+            ).body.events;
+
+        beforeEach(async () => {
+            // The same appointment, carried by two calendars.
+            await agent
+                .post('/api/calendar-feeds')
+                .send({ name: 'Google', url: SECRET_URL });
+            await agent
+                .post('/api/calendar-feeds')
+                .send({ name: 'Work', url: SECRET_URL });
+        });
+
+        it('leaves the day and the Calendar page, and comes back when restored', async () => {
+            const [event] = await eventsOf();
+            const hidden = await agent
+                .post('/api/calendar-feeds/hidden-events')
+                .send(event);
+            expect(hidden.status).toBe(201);
+            expect(await eventsOf()).toEqual([]);
+            expect(await rangeOf()).toEqual([]);
+
+            const again = await agent
+                .post('/api/calendar-feeds/hidden-events')
+                .send(event);
+            expect(again.body.event.uid).toBe(hidden.body.event.uid);
+            const list = await agent.get('/api/calendar-feeds/hidden-events');
+            expect(list.body.events).toEqual([
+                expect.objectContaining({
+                    uid: hidden.body.event.uid,
+                    title: 'Dentist',
+                }),
+            ]);
+
+            const restored = await agent.delete(
+                `/api/calendar-feeds/hidden-events/${hidden.body.event.uid}`
+            );
+            expect(restored.status).toBe(204);
+            expect(await eventsOf()).toHaveLength(2);
+        });
+
+        it('hides one occurrence only: another time stays', async () => {
+            const [event] = await eventsOf();
+            await agent.post('/api/calendar-feeds/hidden-events').send({
+                ...event,
+                start: '2020-01-01T10:00:00.000Z',
+                end: '2020-01-01T11:00:00.000Z',
+            });
+            expect(await eventsOf()).toHaveLength(2);
+        });
+
+        it("does not touch another user's events", async () => {
+            const [event] = await eventsOf();
+            const hidden = await agent
+                .post('/api/calendar-feeds/hidden-events')
+                .send(event);
+            await createTestUser({ email: 'other-feeds@example.com' });
+            const other = request.agent(app);
+            await other.post('/api/login').send({
+                email: 'other-feeds@example.com',
+                password: 'password123',
+            });
+            const list = await other.get('/api/calendar-feeds/hidden-events');
+            expect(list.body.events).toEqual([]);
+            const removed = await other.delete(
+                `/api/calendar-feeds/hidden-events/${hidden.body.event.uid}`
+            );
+            expect(removed.status).toBe(404);
+        });
+
+        it.each([
+            { start: 'soon' },
+            { end: null },
+            { title: 3 },
+            { all_day: 'no' },
+        ])('refuses %j', async (wrong) => {
+            const [event] = await eventsOf();
+            const res = await agent
+                .post('/api/calendar-feeds/hidden-events')
+                .send({ ...event, ...wrong });
+            expect(res.status).toBe(400);
+        });
+    });
+
     it('shows feeds on the Calendar page by default and lets a feed be hidden', async () => {
         const created = await agent
             .post('/api/calendar-feeds')

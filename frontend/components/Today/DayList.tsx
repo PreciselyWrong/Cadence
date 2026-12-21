@@ -1,3 +1,4 @@
+import EventCheck from '../Calendar/EventCheck';
 import { Task } from '../../entities/Task';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -108,6 +109,7 @@ export interface DayListProps {
     timeline?: TodayTimeline | null;
     onPlaceHere?(free: TimelineFree): void;
     onOpenEvent?(event: CalendarEvent): void;
+    onHideEvent?(event: CalendarEvent): void;
     emptyText: string;
     // The day has not answered yet: no summary and no empty state.
     loading?: boolean;
@@ -193,6 +195,7 @@ const DayList: React.FC<DayListProps> = ({
     timeline: timelineProp = null,
     onPlaceHere,
     onOpenEvent,
+    onHideEvent,
     emptyText,
     loading = false,
 }) => {
@@ -434,45 +437,72 @@ const DayList: React.FC<DayListProps> = ({
                                     }
                                     if (entry.kind === 'event') {
                                         return (
-                                            <button
+                                            <div
                                                 key={`ev-${entry.event.uid}-${idx}`}
-                                                type="button"
-                                                onClick={() =>
-                                                    onOpenEvent?.(entry.event)
-                                                }
-                                                className={`grid w-full grid-cols-[52px_auto_minmax(0,1fr)] items-center gap-x-3 rounded-xl px-2 py-1.5 text-left hover:bg-surface-high/60 ${
-                                                    entry.past
-                                                        ? 'opacity-55'
-                                                        : ''
-                                                } ${
-                                                    entry.next
-                                                        ? 'bg-primary-container/30 ring-1 ring-primary/30'
-                                                        : ''
-                                                }`}
+                                                className="relative"
                                             >
-                                                <span className="text-right text-xs font-medium tabular-nums text-surface-on-variant">
-                                                    {entry.start !== null
-                                                        ? formatMinute(
-                                                              entry.start
-                                                          )
-                                                        : t(
-                                                              'today.allDay',
-                                                              'All day'
-                                                          )}
-                                                </span>
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="h-2.5 w-2.5 rounded-full"
-                                                    style={{
-                                                        backgroundColor:
-                                                            entry.event.color ||
-                                                            'var(--color-primary, #6366f1)',
-                                                    }}
-                                                />
-                                                <span className="truncate text-body-m text-surface-on">
-                                                    {entry.event.title}
-                                                </span>
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        onOpenEvent?.(
+                                                            entry.event
+                                                        )
+                                                    }
+                                                    className={`grid w-full grid-cols-[52px_auto_minmax(0,1fr)] items-center gap-x-3 rounded-xl px-2 py-1.5 text-left hover:bg-surface-high/60 ${
+                                                        entry.past
+                                                            ? 'opacity-55'
+                                                            : ''
+                                                    } ${
+                                                        entry.next
+                                                            ? 'bg-primary-container/30 ring-1 ring-primary/30'
+                                                            : ''
+                                                    }`}
+                                                >
+                                                    <span className="text-right text-xs font-medium tabular-nums text-surface-on-variant">
+                                                        {entry.start !== null
+                                                            ? formatMinute(
+                                                                  entry.start
+                                                              )
+                                                            : t(
+                                                                  'today.allDay',
+                                                                  'All day'
+                                                              )}
+                                                    </span>
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={
+                                                            onHideEvent
+                                                                ? 'invisible h-[14px] w-[14px]'
+                                                                : 'h-2.5 w-2.5 rounded-full'
+                                                        }
+                                                        style={{
+                                                            backgroundColor:
+                                                                entry.event
+                                                                    .color ||
+                                                                'var(--color-primary, #6366f1)',
+                                                        }}
+                                                    />
+                                                    <span className="truncate text-body-m text-surface-on">
+                                                        {entry.event.title}
+                                                    </span>
+                                                </button>
+                                                {onHideEvent && (
+                                                    <EventCheck
+                                                        title={
+                                                            entry.event.title
+                                                        }
+                                                        color={
+                                                            entry.event.color
+                                                        }
+                                                        onCheck={() =>
+                                                            onHideEvent(
+                                                                entry.event
+                                                            )
+                                                        }
+                                                        className="absolute left-[72px] top-1/2 -translate-y-1/2 !my-0"
+                                                    />
+                                                )}
+                                            </div>
                                         );
                                     }
                                     if (entry.kind === 'now') {

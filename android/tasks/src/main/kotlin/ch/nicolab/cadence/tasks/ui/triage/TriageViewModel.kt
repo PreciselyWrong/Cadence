@@ -172,26 +172,6 @@ internal class TriageViewModel(application: Application) : AndroidViewModel(appl
         )
     }
 
-    /** Archivage en lot depuis le paquet : confirmé par la liste cochée, donc envoyé sans fenêtre d'annulation. */
-    fun archiveMailBatch(items: List<TriageItemDto>) {
-        var count = 0
-        val empty = JsonObject(emptyMap())
-        val label = string(R.string.triage_title)
-        items.forEach { item ->
-            val card = MailPayload.parse(item.payload) ?: return@forEach
-            val key = UUID.randomUUID().toString()
-            holds.sendNow(
-                item.key,
-                MailRequests.decide(card.mailUid, MailDecision.ARCHIVE, empty, archive = false, key = key, label = label),
-            )
-            count++
-        }
-        if (count > 0) {
-            val message = getApplication<Application>().resources.getQuantityString(R.plurals.triage_batch_archived, count, count)
-            _notices.tryEmit(TriageNotice(message))
-        }
-    }
-
     /** « Annuler » du paquet : rend la dernière décision encore dans sa fenêtre, sa carte revient en tête. */
     fun undoLast() {
         lastUndo?.invoke()

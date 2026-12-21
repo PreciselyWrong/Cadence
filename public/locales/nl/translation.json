@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} mails om te archiveren",
-      "hint": "De Sorteerder ziet niets te doen. Vink uit wat je wilt houden.",
-      "archive": "{{count}} archiveren",
-      "oneByOne": "Een voor een bekijken",
-      "done": "{{count}} archiveringen gevraagd"
-    },
     "settings": {
       "mailRules": "Altijd gearchiveerde afzenders",
       "noMailRules": "Geen afzender.",
@@ -2921,6 +2914,14 @@
     "done": "Klaar"
   },
   "calendar": {
+    "hidden": {
+      "action": "Klaar, verbergen",
+      "check": "Klaar, verbergen: {{title}}",
+      "done": "Afspraak klaar, hier verborgen",
+      "error": "Kon de afspraak niet bijwerken. Probeer het opnieuw.",
+      "title": "Verborgen afspraken",
+      "restore": "Weer tonen"
+    },
     "feed": {
       "edit": "Bewerken",
       "openGoogle": "Openen in Google Agenda",

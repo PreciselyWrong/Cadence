@@ -338,13 +338,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} e-mailuri de arhivat",
-      "hint": "Sortatorul nu vede nimic de făcut. Debifează-le pe cele de păstrat.",
-      "archive": "Arhivează {{count}}",
-      "oneByOne": "Vezi-le pe rând",
-      "done": "{{count}} arhivări cerute"
-    },
     "settings": {
       "mailRules": "Expeditori arhivați mereu",
       "noMailRules": "Niciun expeditor.",
@@ -2931,6 +2924,14 @@
     "done": "Finalizat"
   },
   "calendar": {
+    "hidden": {
+      "action": "Gata, ascunde",
+      "check": "Gata, ascunde: {{title}}",
+      "done": "Eveniment încheiat, ascuns aici",
+      "error": "Evenimentul nu a putut fi actualizat. Încearcă din nou.",
+      "title": "Evenimente ascunse",
+      "restore": "Afișează din nou"
+    },
     "feed": {
       "edit": "Editează",
       "openGoogle": "Deschide în Google Calendar",

@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} email untuk diarsipkan",
-      "hint": "Penyortir tidak melihat yang perlu dilakukan. Hapus centang yang ingin disimpan.",
-      "archive": "Arsipkan {{count}}",
-      "oneByOne": "Lihat satu per satu",
-      "done": "{{count}} pengarsipan diminta"
-    },
     "settings": {
       "mailRules": "Pengirim yang selalu diarsipkan",
       "noMailRules": "Tidak ada pengirim.",
@@ -2921,6 +2914,14 @@
     "done": "Selesai"
   },
   "calendar": {
+    "hidden": {
+      "action": "Selesai, sembunyikan",
+      "check": "Selesai, sembunyikan: {{title}}",
+      "done": "Acara selesai, disembunyikan di sini",
+      "error": "Acara tidak dapat diperbarui. Coba lagi.",
+      "title": "Acara tersembunyi",
+      "restore": "Tampilkan lagi"
+    },
     "feed": {
       "edit": "Edit",
       "openGoogle": "Buka di Google Kalender",

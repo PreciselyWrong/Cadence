@@ -36,6 +36,8 @@ interface GoogleEventModalProps {
     calendars: GoogleCalendar[];
     onSave: (calendarUid: string, input: GoogleEventInput) => Promise<void>;
     onDelete?: () => Promise<void>;
+    // Checks the event off: it leaves Cadence, not Google.
+    onHide?: () => void;
     onClose: () => void;
 }
 
@@ -55,6 +57,7 @@ const GoogleEventModal: React.FC<GoogleEventModalProps> = ({
     calendars,
     onSave,
     onDelete,
+    onHide,
     onClose,
 }) => {
     const { t } = useTranslation();
@@ -347,6 +350,16 @@ const GoogleEventModal: React.FC<GoogleEventModalProps> = ({
                     >
                         {t('calendar.google.save', 'Save')}
                     </button>
+                    {editing && onHide && (
+                        <button
+                            type="button"
+                            disabled={saving}
+                            onClick={onHide}
+                            className="inline-flex min-h-[36px] items-center rounded-md px-3 text-sm font-medium text-surface-on hover:bg-surface-high disabled:opacity-50"
+                        >
+                            {t('calendar.hidden.action', 'Done, hide')}
+                        </button>
+                    )}
                     {editing && onDelete && (
                         <button
                             type="button"

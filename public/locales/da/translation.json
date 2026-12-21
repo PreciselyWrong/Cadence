@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} mails til arkivering",
-      "hint": "Sortereren ser intet at gøre. Fjern fluebenet ved dem, du vil beholde.",
-      "archive": "Arkivér {{count}}",
-      "oneByOne": "Se dem én ad gangen",
-      "done": "{{count}} arkiveringer anmodet"
-    },
     "settings": {
       "mailRules": "Altid arkiverede afsendere",
       "noMailRules": "Ingen afsender.",
@@ -2921,6 +2914,14 @@
     "done": "Færdig"
   },
   "calendar": {
+    "hidden": {
+      "action": "Færdig, skjul",
+      "check": "Færdig, skjul: {{title}}",
+      "done": "Begivenhed færdig, skjult her",
+      "error": "Begivenheden kunne ikke opdateres. Prøv igen.",
+      "title": "Skjulte begivenheder",
+      "restore": "Vis igen"
+    },
     "feed": {
       "edit": "Rediger",
       "openGoogle": "Åbn i Google Kalender",

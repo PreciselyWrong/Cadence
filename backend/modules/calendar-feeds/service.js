@@ -10,6 +10,7 @@ const {
 } = require('../../utils/timezone-utils');
 const { fetchFeed, normalizeFeedUrl, FeedFetchError } = require('./fetcher');
 const { parseCalendar, eventsForRange } = require('./icsEvents');
+const { withoutHidden } = require('./hiddenEvents');
 const moment = require('moment-timezone');
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -199,6 +200,7 @@ async function eventsBetween(
         shownOnly = false,
         details = false,
         feedUids = null,
+        includeHidden = false,
     } = {}
 ) {
     const timezone = getSafeTimezone(user.timezone);
@@ -265,7 +267,10 @@ async function eventsBetween(
         return (a.start_minute ?? 0) - (b.start_minute ?? 0);
     });
 
-    return { events, errors };
+    return {
+        events: includeHidden ? events : await withoutHidden(user.id, events),
+        errors,
+    };
 }
 
 // The day view feeds Today, the planner and the AI draft, so a calendar
@@ -313,13 +318,21 @@ async function eventsForRangeOfDays(
 
 // The events of the given calendars only, each with its series id, as the
 // triage rules read them (docs/40-triage.md). Errors come back per calendar
-// and never throw.
-async function eventsInRange(user, startDate, endDate, feedUids) {
+// and never throw. Events checked off raise no question; `includeHidden` keeps
+// them, to tell whether a series still exists.
+async function eventsInRange(
+    user,
+    startDate,
+    endDate,
+    feedUids,
+    { includeHidden = false } = {}
+) {
     if (!feedUids || feedUids.length === 0) {
         return { events: [], errors: [] };
     }
     const { events, errors } = await eventsBetween(user, startDate, endDate, {
         feedUids,
+        includeHidden,
     });
     return {
         events: events

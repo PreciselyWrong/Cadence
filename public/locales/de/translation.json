@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} E-Mails zum Archivieren",
-      "hint": "Der Sortierer sieht nichts zu tun. Hake die ab, die du behalten willst.",
-      "archive": "{{count}} archivieren",
-      "oneByOne": "Einzeln ansehen",
-      "done": "{{count}} Archivierungen angefordert"
-    },
     "settings": {
       "mailRules": "Immer archivierte Absender",
       "noMailRules": "Kein Absender.",
@@ -2473,6 +2466,14 @@
     "inHours_one": "in {{count}} Stunde"
   },
   "calendar": {
+    "hidden": {
+      "action": "Erledigt, ausblenden",
+      "check": "Erledigt, ausblenden: {{title}}",
+      "done": "Termin erledigt, hier ausgeblendet",
+      "error": "Termin konnte nicht geändert werden. Versuche es erneut.",
+      "title": "Ausgeblendete Termine",
+      "restore": "Wieder anzeigen"
+    },
     "feed": {
       "edit": "Bearbeiten",
       "openGoogle": "In Google Kalender öffnen",

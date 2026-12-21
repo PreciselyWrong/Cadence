@@ -85,6 +85,8 @@ When the visible-hours window is narrowed, a dated item outside the window is co
 
 Clicking an event of an iCal calendar or a Google calendar opens a **read-only panel**: title, day and time, calendar name, location, description. The same gesture works in Today, in Plan (merged calendar) and on the Calendar page.
 
+**Check an event off** once it is done or of no interest: the round check on the event in Today and Plan, or **"Done, hide"** in its panel (and in the Google event editor). The event leaves Today, Plan, the Calendar page, the daily plan, the AI draft and triage questions; its calendar is never written. "Undo" brings it back at once, and Profile › Organization › Calendars lists the **Hidden events** with **"Show again"**. Only that occurrence is hidden, an event moved to another time comes back, and the list forgets an event 90 days after its end. These checks are separate from the ones made on the Android app, which stay on the phone.
+
 - **Location**: a postal address opens in Google Maps; a web address opens as is. A **Copy address** button copies the location ("Address copied").
 - **Join**: a button appears when the location or description contains a video conference link (Meet, Zoom, Teams or Webex).
 - **Description**: Google keeps it as HTML; Cadence displays and edits it as plain text (paragraphs, line breaks, list items). An unmodified description is not sent back on save, so its formatting stays in Google.

@@ -146,3 +146,52 @@ export const fetchCalendarEventsRange = async (
     await handleAuthResponse(response, 'Failed to load calendar events.');
     return response.json();
 };
+
+// One occurrence checked off: hidden in Cadence, untouched in its calendar.
+export type EventToHide = Pick<
+    CalendarEvent,
+    'title' | 'start' | 'end' | 'all_day'
+>;
+
+export interface HiddenEvent extends EventToHide {
+    uid: string;
+}
+
+export const fetchHiddenEvents = async (): Promise<HiddenEvent[]> => {
+    const response = await fetch(getApiPath('calendar-feeds/hidden-events'), {
+        credentials: 'include',
+        headers: getDefaultHeaders(),
+    });
+    await handleAuthResponse(response, 'Failed to load hidden events.');
+    const data = await response.json();
+    return data.events;
+};
+
+export const hideCalendarEvent = async ({
+    title,
+    start,
+    end,
+    all_day,
+}: EventToHide): Promise<HiddenEvent> => {
+    const response = await fetch(getApiPath('calendar-feeds/hidden-events'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: await getPostHeadersWithCsrf(),
+        body: JSON.stringify({ title, start, end, all_day }),
+    });
+    await handleAuthResponse(response, 'Could not hide that event.');
+    const data = await response.json();
+    return data.event;
+};
+
+export const restoreCalendarEvent = async (uid: string): Promise<void> => {
+    const response = await fetch(
+        getApiPath(`calendar-feeds/hidden-events/${encodeURIComponent(uid)}`),
+        {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: await getPostHeadersWithCsrf(),
+        }
+    );
+    await handleAuthResponse(response, 'Could not show that event again.');
+};

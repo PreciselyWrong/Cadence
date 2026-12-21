@@ -345,13 +345,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} e-mailov na archiváciu",
-      "hint": "Triedič nevidí nič na práci. Zruš označenie tých, ktoré chceš ponechať.",
-      "archive": "Archivovať {{count}}",
-      "oneByOne": "Prejsť jeden po druhom",
-      "done": "Vyžiadané archivácie: {{count}}"
-    },
     "settings": {
       "mailRules": "Vždy archivovaní odosielatelia",
       "noMailRules": "Žiadny odosielateľ.",
@@ -501,6 +494,14 @@
     "title": "Osnova"
   },
   "calendar": {
+    "hidden": {
+      "action": "Hotovo, skryť",
+      "check": "Hotovo, skryť: {{title}}",
+      "done": "Udalosť je hotová, tu skrytá",
+      "error": "Udalosť sa nepodarilo aktualizovať. Skúste to znova.",
+      "title": "Skryté udalosti",
+      "restore": "Znova zobraziť"
+    },
     "feed": {
       "edit": "Upraviť",
       "openGoogle": "Otvoriť v Kalendári Google",

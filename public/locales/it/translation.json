@@ -333,13 +333,6 @@
     }
   },
   "triage": {
-    "batch": {
-      "title": "{{count}} email da archiviare",
-      "hint": "Lo Smistatore non vede nulla da fare. Deseleziona quelle da tenere.",
-      "archive": "Archivia {{count}}",
-      "oneByOne": "Vederle una per una",
-      "done": "{{count}} archiviazioni richieste"
-    },
     "settings": {
       "mailRules": "Mittenti sempre archiviati",
       "noMailRules": "Nessun mittente.",
@@ -2924,6 +2917,14 @@
     "done": "Fatto"
   },
   "calendar": {
+    "hidden": {
+      "action": "Fatto, nascondi",
+      "check": "Fatto, nascondi: {{title}}",
+      "done": "Evento fatto, nascosto qui",
+      "error": "Impossibile aggiornare l'evento. Riprova.",
+      "title": "Eventi nascosti",
+      "restore": "Mostra di nuovo"
+    },
     "feed": {
       "edit": "Modifica",
       "openGoogle": "Apri in Google Calendar",

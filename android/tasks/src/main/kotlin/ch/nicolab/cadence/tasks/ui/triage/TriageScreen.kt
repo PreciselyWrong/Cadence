@@ -171,7 +171,6 @@ internal fun TriageScreen(
             onDecide = { item, decision, payload, archive, alwaysArchive ->
                 viewModel.decideMail(item, decision, payload, archive, alwaysArchive)
             },
-            onArchiveBatch = viewModel::archiveMailBatch,
             onSkip = { item -> viewModel.skip(item) },
             onUndo = viewModel::undoLast,
             onClose = { if (onDeckDone != null) onDeckDone() else deckOpen = false },
