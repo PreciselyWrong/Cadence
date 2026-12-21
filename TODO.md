@@ -4,7 +4,7 @@ Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork
 
 ## État actuel
 Branche: `feat/moins-de-bruit`, locale, non poussée ni fusionnée ; `main` en prod | Arbre: `AGENTS.md` modifié, non commité, sans rapport
-Tests: frontend Calendar/Today/Upcoming/Triage (570), backend unitaires + calendar-feeds + triage (3032), Android `MailDeckTest` (27), ESLint et typage verts ; masquage d'un événement essayé dans le navigateur (2026-12-21)
+Tests: frontend Triage (70), backend mail et MCP (664), Android `MailDeckTest` et `MailCardTest`, ESLint et typage verts (2026-12-21) ; masquage d'un événement essayé dans le navigateur, désabonnement pas encore essayé sur un vrai mail
 Bloqueur: accord de Nicolas pour fusionner et publier
 Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANGELOG.md`, `cadenceVersion`, publication web et Android
 
@@ -15,7 +15,10 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 
 - [x] Mails un par un : écran « N mails à archiver » retiré, web et Android #web #android
 - [x] Web : cocher un événement du calendrier le masque dans Cadence, « Annuler » et « Réafficher » dans Réglages › Agendas #web
+- [x] Mails : « Se désabonner » sur la carte d'une newsletter, web et Android (`docs/43-mail-triage.md`, « Unsubscribe ») #web #android
 - [ ] Mettre en prod `feat/moins-de-bruit` (web et Android) #humain
+- [ ] Après la mise en prod : essayer « Se désabonner » sur une vraie newsletter (capgw doit être déployé, dépôt Hermes-securite) #humain
+- [ ] Android : la coche d'un événement du calendrier reste sur le téléphone ; la synchroniser avec le masquage du web (`hidden_calendar_events`) #android
 - [ ] `Projects.header.test.tsx` ne se charge plus : `liveUpdates.ts` importe `i18n`, absent du mock (déjà cassé sur `main`) #test
 - [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
 - [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
