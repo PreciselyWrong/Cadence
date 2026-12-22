@@ -17,6 +17,13 @@ const TODAY_PLAN_STATUSES = [
     Task.STATUS.PLANNED,
 ];
 
+// Statuses that indicate a task is finished or dropped, so it is not open
+const CLOSED_STATUSES = [
+    Task.STATUS.DONE,
+    Task.STATUS.ARCHIVED,
+    Task.STATUS.CANCELLED,
+];
+
 // Helper to check if a task is in the today plan based on status
 function isTaskInTodayPlan(task) {
     return TODAY_PLAN_STATUSES.includes(task.status);
@@ -28,7 +35,7 @@ async function countTotalOpenTasks(visibleTasksWhere) {
             [Op.and]: [
                 visibleTasksWhere,
                 {
-                    status: { [Op.ne]: Task.STATUS.DONE },
+                    status: { [Op.notIn]: CLOSED_STATUSES },
                     parent_task_id: null,
                     recurring_parent_id: null,
                 },
@@ -45,7 +52,7 @@ async function countTasksPendingOverMonth(visibleTasksWhere) {
             [Op.and]: [
                 visibleTasksWhere,
                 {
-                    status: { [Op.ne]: Task.STATUS.DONE },
+                    status: { [Op.notIn]: CLOSED_STATUSES },
                     created_at: { [Op.lt]: oneMonthAgo },
                     parent_task_id: null,
                     recurring_parent_id: null,
