@@ -285,6 +285,7 @@ const AttachmentsPanel: React.FC<AttachmentsPanelProps> = ({
                                 {previewAttachment.original_filename}
                             </h3>
                             <button
+                                type="button"
                                 onClick={() => setPreviewAttachment(null)}
                                 className="text-gray-600 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
                             >
