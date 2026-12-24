@@ -63,6 +63,10 @@ const shiftDateString = (dateString, days) =>
 const shiftInstant = (instant, days, timezone) =>
     moment.tz(instant, timezone).add(days, 'days').toDate();
 
+// The end of a series is a day stored as midnight UTC (recurrenceEndDay).
+const endDayBefore = (occurrenceDate) =>
+    moment.utc(occurrenceDate, DATE_FORMAT).subtract(1, 'day').toDate();
+
 // Places a local date on the calendar; a timed task keeps the time of day of
 // its own due date.
 const instantOnLocalDate = (dateString, parentDue, timezone, hasTime) => {
@@ -192,7 +196,7 @@ async function shiftWholeSeries(task, deltaDays, timezone) {
         changes.recurrence_end_date = shiftInstant(
             task.recurrence_end_date,
             deltaDays,
-            timezone
+            'UTC'
         );
     }
 
@@ -208,10 +212,6 @@ async function splitSeries(
     { occurrenceDate, dueDate, deltaDays, timezone }
 ) {
     const exdates = task.recurrence_exdates || [];
-    const dayBefore = moment
-        .tz(occurrenceDate, DATE_FORMAT, timezone)
-        .subtract(1, 'ms')
-        .toDate();
     const newDue = instantOnLocalDate(
         dueDate,
         task.due_date,
@@ -244,7 +244,7 @@ async function splitSeries(
 
         await task.update(
             {
-                recurrence_end_date: dayBefore,
+                recurrence_end_date: endDayBefore(occurrenceDate),
                 recurrence_exdates: exdates.filter(
                     (date) => date < occurrenceDate
                 ),
@@ -485,10 +485,7 @@ async function deleteOccurrence(
     if (scope === 'following') {
         const exdates = task.recurrence_exdates || [];
         await task.update({
-            recurrence_end_date: moment
-                .tz(occurrenceDate, DATE_FORMAT, tz)
-                .subtract(1, 'ms')
-                .toDate(),
+            recurrence_end_date: endDayBefore(occurrenceDate),
             recurrence_exdates: exdates.filter((date) => date < occurrenceDate),
         });
         return { task, deleteSeries: false };

@@ -174,6 +174,18 @@ class RecurrenceExpansionTest {
     }
 
     @Test
+    fun `an interval counted from a day outside the pattern applies in full`() {
+        val rule = RecurrenceRule(interval = 2, weekdays = listOf(1, 3))
+        assertEquals(d("2026-11-16"), days(timed("weekly", "2026-11-06T09:00", rule = rule), "2026-11-07", "2026-11-30").first())
+    }
+
+    @Test
+    fun `monthly on the nth weekday never skips a short month`() {
+        val rule = RecurrenceRule(weekday = 5, weekOfMonth = 4)
+        assertEquals(d("2026-02-27"), days(timed("monthly_weekday", "2026-01-30T09:00", rule = rule), "2026-01-31", "2026-03-31").first())
+    }
+
+    @Test
     fun `monthly on the last day follows month lengths including a leap year`() {
         val task = allDay("monthly_last_day", "2027-12-31", RecurrenceRule())
         val leap = allDay("monthly_last_day", "2028-01-31", RecurrenceRule())

@@ -127,10 +127,7 @@ async function calculateNextIterations(task, startFromDate, userTimezone) {
             }
 
             for (let i = 0; i < 6 && cursor; i++) {
-                if (task.recurrence_end_date) {
-                    const endDate = new Date(task.recurrence_end_date);
-                    if (cursor > endDate) break;
-                }
+                if (!shouldGenerateNextTask(task, cursor, safeTimezone)) break;
 
                 iterations.push({
                     date: processDueDateForResponse(cursor, safeTimezone),
@@ -288,12 +285,7 @@ async function calculateNextIterations(task, startFromDate, userTimezone) {
     }
 
     for (let i = 0; i < 6 && nextDate; i++) {
-        if (task.recurrence_end_date) {
-            const endDate = new Date(task.recurrence_end_date);
-            if (nextDate > endDate) {
-                break;
-            }
-        }
+        if (!shouldGenerateNextTask(task, nextDate, safeTimezone)) break;
 
         iterations.push({
             date: processDueDateForResponse(
@@ -447,7 +439,11 @@ function planOccurrenceAdvance(
         nextDueDate,
         hasNext: Boolean(
             nextDueDate &&
-            shouldGenerateNextTask(recurrenceContext, nextDueDate)
+            shouldGenerateNextTask(
+                recurrenceContext,
+                nextDueDate,
+                getSafeTimezone(timezone)
+            )
         ),
         completionBased,
         shiftedFields: shiftedOccurrenceFields(
@@ -551,7 +547,11 @@ async function skipRecurringOccurrence(task, userId, userTimezone) {
 
     if (
         !nextDueDate ||
-        !shouldGenerateNextTask(recurrenceContext, nextDueDate)
+        !shouldGenerateNextTask(
+            recurrenceContext,
+            nextDueDate,
+            getSafeTimezone(userTimezone)
+        )
     ) {
         return { error: 'This task has no next occurrence to skip to.' };
     }

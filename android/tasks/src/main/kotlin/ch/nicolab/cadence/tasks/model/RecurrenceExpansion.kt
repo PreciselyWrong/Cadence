@@ -110,7 +110,8 @@ object RecurrenceExpansion {
         val sorted = rule.weekdays.sorted()
         if (sorted.isNotEmpty()) {
             val daysToNext = (1..7).firstOrNull { (currentDay + it) % 7 in sorted } ?: return interval * 7
-            if (daysToNext == 7) return daysToNext + (interval - 1) * 7
+            // Même jour, ou départ hors du motif (faite un autre jour) : l'intervalle entier s'applique.
+            if (daysToNext == 7 || currentDay !in sorted) return daysToNext + (interval - 1) * 7
             // Dernier jour du motif (ou dimanche) : on saute les semaines que l'intervalle exclut.
             val endsCycle = currentDay == sorted.max() || currentDay == 0
             return if (interval > 1 && daysToNext != 1 && endsCycle) daysToNext + (interval - 1) * 7 else daysToNext
@@ -135,8 +136,7 @@ object RecurrenceExpansion {
     }
 
     private fun monthlyWeekday(from: LocalDate, interval: Int, weekday: Int?, weekOfMonth: Int?): LocalDate {
-        // Comme le serveur : « mois + intervalle » garde le quantième, et un jour 29-31 déborde sur le mois suivant.
-        val month = YearMonth.from(from.withDayOfMonth(1).plusMonths(interval.toLong()).plusDays(from.dayOfMonth - 1L))
+        val month = YearMonth.from(from).plusMonths(interval.toLong())
         val wantedDay = weekday ?: from.dayOfWeek.sunday0()
         val week = weekOfMonth ?: ((from.dayOfMonth - 1) / 7 + 1)
         if (week < 1) {

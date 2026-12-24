@@ -133,7 +133,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
                 const oldDate = old_value?.recurrence_end_date;
                 const newDate = new_value?.recurrence_end_date;
                 if (oldDate || newDate) {
-                    return `${t('timeline.events.recurrenceEndDate')}: ${formatDate(oldDate)} → ${formatDate(newDate)}`;
+                    return `${t('timeline.events.recurrenceEndDate')}: ${formatDate(oldDate, 'UTC')} → ${formatDate(newDate, 'UTC')}`;
                 }
                 return t('timeline.events.recurrenceEndDateChanged');
             }
@@ -185,7 +185,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         }
     };
 
-    const formatDate = (dateString: string | null) => {
+    const formatDate = (dateString: string | null, timeZone?: string) => {
         if (!dateString) return t('timeline.events.none');
 
         // Handle ISO date strings (e.g., "2025-07-15T00:00:00.000Z")
@@ -206,6 +206,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
+            timeZone,
         });
     };
 

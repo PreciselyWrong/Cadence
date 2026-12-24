@@ -528,7 +528,8 @@ router.post(
                 validateDeferUntilAndDueDate(
                     taskAttributes.defer_until,
                     taskAttributes.due_date,
-                    recurringParentEndDate
+                    recurringParentEndDate,
+                    timezone
                 );
             } catch (error) {
                 return res.status(400).json({ error: error.message });
@@ -831,7 +832,8 @@ async function applyTaskPatch(task, body, req) {
         validateDeferUntilAndDueDate(
             finalDeferUntil,
             finalDueDate,
-            recurringParentEndDate
+            recurringParentEndDate,
+            timezone
         );
     } catch (error) {
         throw new PatchRefused(400, error.message);

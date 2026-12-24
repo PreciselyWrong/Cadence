@@ -7,6 +7,7 @@ import ch.nicolab.cadence.tasks.model.Repetition
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -50,12 +51,13 @@ internal object TaskExtras {
 }
 
 /**
- * Dernier jour d'une série. Le serveur stocke un instant (la veille d'une coupe, « début du jour moins 1 ms ») :
- * lu dans le fuseau du compte il donne le bon jour, lu en UTC il dérive d'un jour à l'ouest de Greenwich.
+ * Dernier jour d'une série : un jour écrit à minuit UTC, lu en UTC. Les séries coupées par une ancienne version
+ * portent un instant (« début du jour moins 1 ms »), lu dans le fuseau du compte.
  */
 private fun endDay(raw: String, zone: ZoneId?): LocalDate? {
-    if (zone != null) {
-        parseInstant(raw)?.let { return it.atZone(zone).toLocalDate() }
+    val instant = parseInstant(raw)
+    if (zone != null && instant != null && instant.atOffset(ZoneOffset.UTC).toLocalTime() != LocalTime.MIDNIGHT) {
+        return instant.atZone(zone).toLocalDate()
     }
     return runCatching { LocalDate.parse(raw.take(10)) }.getOrNull()
 }

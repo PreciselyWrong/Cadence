@@ -150,7 +150,7 @@ class RecurringEditsTest {
         assertEquals("Courses bio", created.fields.text("name"))
         val old = plan.ops[1].upsert()
         assertEquals("T", old.uid)
-        assertEquals("2026-11-15T22:59:59.999Z", old.fields.text("recurrence_end_date"))
+        assertEquals("2026-11-15T00:00:00Z", old.fields.text("recurrence_end_date"))
         assertEquals(listOf("2026-11-09"), old.fields.days("recurrence_exdates"))
     }
 
@@ -237,7 +237,7 @@ class RecurringEditsTest {
         val created = plan.ops[0].upsert()
         assertEquals("2", created.fields.text("recurrence_weekday"))
         assertEquals("2026-11-17T08:00:00Z", created.fields.text("due_date"))
-        assertEquals("2026-11-15T22:59:59.999Z", plan.ops[1].upsert().fields.text("recurrence_end_date"))
+        assertEquals("2026-11-15T00:00:00Z", plan.ops[1].upsert().fields.text("recurrence_end_date"))
     }
 
     @Test
@@ -305,7 +305,7 @@ class RecurringEditsTest {
         val plan = RecurringEdits.delete(series, RecurringScope.FOLLOWING, laterMonday, zones)
 
         val ended = plan.ops.single().upsert()
-        assertEquals("2026-11-15T22:59:59.999Z", ended.fields.text("recurrence_end_date"))
+        assertEquals("2026-11-15T00:00:00Z", ended.fields.text("recurrence_end_date"))
         assertEquals(listOf("2026-11-09"), ended.fields.days("recurrence_exdates"))
     }
 

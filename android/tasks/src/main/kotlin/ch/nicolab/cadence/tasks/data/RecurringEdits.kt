@@ -11,6 +11,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -98,7 +99,7 @@ internal object RecurringEdits {
             scope == RecurringScope.FOLLOWING -> {
                 val created = newSeries(t, occurrence, target, change, time, delta)
                 val ended = mapOf(
-                    "recurrence_end_date" to JsonPrimitive(dayBefore(occurrence, zones)),
+                    "recurrence_end_date" to JsonPrimitive(dayBefore(occurrence)),
                     "recurrence_exdates" to days(t.rule.exdates.filter { it < occurrence }),
                 )
                 RecurringPlan(listOf(RecurringOp.Upsert(newUid, created), RecurringOp.Upsert(t.uid, ended)), newUid)
@@ -120,7 +121,7 @@ internal object RecurringEdits {
             scope == RecurringScope.FOLLOWING -> RecurringOp.Upsert(
                 t.uid,
                 mapOf(
-                    "recurrence_end_date" to JsonPrimitive(dayBefore(occurrence, zones)),
+                    "recurrence_end_date" to JsonPrimitive(dayBefore(occurrence)),
                     "recurrence_exdates" to days(t.rule.exdates.filter { it < occurrence }),
                 ),
             )
@@ -140,7 +141,7 @@ internal object RecurringEdits {
                 putAll(shiftPattern(t, delta, day))
                 t.reminder?.let { put("reminder_at", JsonPrimitive(shiftDays(it, delta, t.zones.account))); put("reminder_sent_at", JsonNull) }
                 put("recurrence_exdates", days(t.rule.exdates.map { it.plusDays(delta) }))
-                t.endRaw?.let { put("recurrence_end_date", JsonPrimitive(shiftDays(it, delta, t.zones.account))) }
+                t.endRaw?.let { put("recurrence_end_date", JsonPrimitive(shiftDays(it, delta, ZoneOffset.UTC))) }
             }
         }
 
@@ -231,9 +232,9 @@ internal object RecurringEdits {
         }
     }
 
-    /** Fin de la veille de [day] dans le fuseau du compte : le dernier instant de la série coupée. */
-    private fun dayBefore(day: LocalDate, zones: Zones): String =
-        day.atStartOfDay(zones.account).toInstant().minusMillis(1).toString()
+    /** La veille de [day], dernier jour de la série coupée : un jour écrit à minuit UTC, comme le serveur. */
+    private fun dayBefore(day: LocalDate): String =
+        day.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toString()
 
     private fun days(values: Collection<LocalDate>): JsonArray =
         JsonArray(values.toSortedSet().map { JsonPrimitive(it.toString()) })

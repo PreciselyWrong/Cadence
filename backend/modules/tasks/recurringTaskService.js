@@ -1,5 +1,8 @@
 const moment = require('moment-timezone');
-const { getWeekdayInTimezone } = require('../../utils/timezone-utils');
+const {
+    getWeekdayInTimezone,
+    isAfterRecurrenceEnd,
+} = require('../../utils/timezone-utils');
 
 const MAX_EXDATE_SKIPS = 366;
 
@@ -336,12 +339,9 @@ const getNthWeekdayOfMonth = (year, month, weekday, n) => {
     return targetDate;
 };
 
-const shouldGenerateNextTask = (task, nextDate) => {
-    if (!task.recurrence_end_date) {
-        return true;
-    }
-    return nextDate < task.recurrence_end_date;
-};
+// The end date is the last day the task can fall on, in the user's timezone.
+const shouldGenerateNextTask = (task, nextDate, timezone = 'UTC') =>
+    !isAfterRecurrenceEnd(nextDate, task.recurrence_end_date, timezone);
 
 const calculateVirtualOccurrences = (
     task,
@@ -373,10 +373,7 @@ const calculateVirtualOccurrences = (
     const MAX_ITERATIONS = 100;
 
     while (occurrences.length < count && iterationCount < MAX_ITERATIONS) {
-        if (
-            task.recurrence_end_date &&
-            currentDate > new Date(task.recurrence_end_date)
-        ) {
+        if (!shouldGenerateNextTask(task, currentDate, userTimezone)) {
             break;
         }
 
