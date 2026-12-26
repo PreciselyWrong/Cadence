@@ -4,6 +4,7 @@ import { useToast } from '../Shared/ToastContext';
 import { useStore } from '../../store/useStore';
 import { loadInboxItemsToStore } from '../../utils/inboxService';
 import { watchDataChanges } from '../../utils/liveUpdates';
+import { startVisiblePolling } from '../../utils/visiblePolling';
 
 const POLL_MS = 15000;
 
@@ -15,7 +16,7 @@ const reloadInbox = () => {
 /**
  * Keeps the inbox in the store current while Plan is open: loaded once, read
  * again at once when something changes elsewhere (live stream), and every
- * 15 s as a fallback, with a toast for items that arrived from Telegram.
+ * 15 s as a fallback while the tab is visible, with a toast for items that arrived from Telegram.
  */
 export const useInboxPolling = (): void => {
     const { t } = useTranslation();
@@ -23,7 +24,7 @@ export const useInboxPolling = (): void => {
 
     useEffect(() => {
         loadInboxItemsToStore(true).catch(console.error);
-        const timer = setInterval(reloadInbox, POLL_MS);
+        const stopPolling = startVisiblePolling(reloadInbox, POLL_MS);
         const stopLive = watchDataChanges(reloadInbox);
 
         const onArrived = (
@@ -57,7 +58,7 @@ export const useInboxPolling = (): void => {
             onArrived as EventListener
         );
         return () => {
-            clearInterval(timer);
+            stopPolling();
             stopLive();
             window.removeEventListener(
                 'inboxItemsUpdated',

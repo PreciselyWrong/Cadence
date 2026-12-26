@@ -22,6 +22,7 @@ import { useStore } from '../../store/useStore';
 import { openTaskPanel } from '../../store/taskPanelStore';
 import { safeOpenPath } from '../../utils/agentMessagesService';
 import { setProposalParam } from '../Proposals/proposalLinks';
+import { startVisiblePolling } from '../../utils/visiblePolling';
 
 // Direct share invitations carry a numeric id; ones that came through a group
 // carry a string such as "g12".
@@ -108,8 +109,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = () => {
 
     useEffect(() => {
         fetchUnreadCount();
-        const interval = setInterval(fetchUnreadCount, 30000);
-        return () => clearInterval(interval);
+        return startVisiblePolling(fetchUnreadCount, 30000);
     }, []);
 
     useEffect(() => {
