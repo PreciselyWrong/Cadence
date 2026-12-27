@@ -70,6 +70,10 @@ const {
     handleParentChildOnStatusChange,
 } = require('./operations/parent-child');
 const { TASK_INCLUDES_WITH_SUBTASKS } = require('./utils/constants');
+const {
+    assertOwnerCanFile,
+    leaveParentOnProjectMove,
+} = require('../../services/placementGuard');
 
 const {
     handleRecurringTasks,
@@ -99,7 +103,7 @@ const { getSmartTaskCounts } = require('./queries/smart-counts');
 const scopeService = require('../../services/scopeService');
 const dailyPlanService = require('../daily-plan/service');
 
-const { getSubtasks } = require('./operations/subtasks');
+const { getSubtasks, readableSubtasks } = require('./operations/subtasks');
 const todoMd = require('../todo-md');
 
 const {
@@ -718,6 +722,13 @@ router.get('/task/:uid', requireTaskReadAccess, async (req, res) => {
             return res.status(404).json({ error: 'Task not found.' });
         }
 
+        if (task.Subtasks) {
+            task.setDataValue(
+                'Subtasks',
+                await readableSubtasks(req.currentUser.id, task.Subtasks)
+            );
+        }
+
         const serializedTask = await serializeTask(
             task,
             req.currentUser.timezone,
@@ -954,6 +965,13 @@ async function applyTaskPatch(task, body, req) {
         taskAttributes.section_id = null;
         taskAttributes.section_position = null;
     }
+
+    try {
+        await assertOwnerCanFile(task, req.currentUser.id, taskAttributes);
+    } catch (error) {
+        throw new PatchRefused(403, error.message);
+    }
+    await leaveParentOnProjectMove(task, taskAttributes);
 
     if (taskAttributes.assigned_to) {
         try {
