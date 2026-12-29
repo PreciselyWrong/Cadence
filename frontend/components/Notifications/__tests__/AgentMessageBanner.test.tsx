@@ -6,6 +6,7 @@ import AgentMessageBanner from '../AgentMessageBanner';
 import * as service from '../../../utils/agentMessagesService';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => {} },
     useTranslation: () => ({
         t: (key: string, fallback?: any) =>
             typeof fallback === 'string' ? fallback : key,

@@ -7,6 +7,7 @@ import { ToastProvider } from '../Shared/ToastContext';
 import { updateUiSettings } from '../../utils/profileService';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => {} },
     useTranslation: () => ({
         t: (key: string, fallback?: string) => fallback ?? key,
     }),
