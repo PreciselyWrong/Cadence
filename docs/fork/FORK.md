@@ -122,7 +122,14 @@ This repository is a fork of [chrisvel/tududi](https://github.com/chrisvel/tudud
 
 Upstream code reads `TUDUDI_*` environment variables: rename them to `CADENCE_*` when merging (shell, Docker, docs and tests included).
 
-`git fetch https://github.com/chrisvel/tududi main`, merge it into the fork branch, resolve locale conflicts key by key (merge the JSON, don't pick one side), check migration timestamps are still unique, run the full checks above, and update the base commit mentioned in this section and in the README.
+Last upstream commit reviewed: `e03bc361b` (v2.1.0). Everything up to it is either taken or deliberately skipped.
+
+A weekly scheduled task in T3 Code reviews what came after and picks only what is useful (selective picks, no full merge since v2.0.0):
+
+1. `git fetch upstream`, then read `git log <last reviewed>..upstream/main`.
+2. Sort each commit: take (security, bug fixes in code Cadence still has, features that serve a personal self-hosted use), skip (hosted offer, billing, landing site, PostgreSQL-only switch, modules Cadence replaced such as habits), or ask (large features, overlap with a fork feature, risky migrations).
+3. Port the taken commits with `git cherry-pick -x`, or by hand when the code diverged. Merge locale JSON key by key and check migration timestamps are still unique.
+4. Update the last reviewed commit above, and note what was skipped and why in the commit message.
 
 ## Fork pages in the documentation index
 
