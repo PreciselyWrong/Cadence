@@ -19,7 +19,6 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 - [ ] Mettre en prod `feat/moins-de-bruit` (web et Android) #humain
 - [ ] Après la mise en prod : essayer « Se désabonner » sur une vraie newsletter (capgw doit être déployé, dépôt Hermes-securite) #humain
 - [ ] Android : la coche d'un événement du calendrier reste sur le téléphone ; la synchroniser avec le masquage du web (`hidden_calendar_events`) #android
-- [ ] `Projects.header.test.tsx` ne se charge plus : `liveUpdates.ts` importe `i18n`, absent du mock (déjà cassé sur `main`) #test
 - [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
 - [ ] Fixture partagée web/Android pour les statistiques alcool (`fixtures/habits/`), aujourd'hui testées sur les mêmes cas des deux côtés sans fichier commun #test
 - [x] Changelog de la prochaine mise en prod : les variables `TUDUDI_*` ne sont plus lues (compose Unraid vérifié le 2026-12-09 : aucune `TUDUDI_*`) #infra
@@ -31,7 +30,7 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 - [ ] Ouvrir les issues amont et envoyer les PR préparées (`docs/fork/upstream-prs/`) #humain
 - [ ] Redéployer l'outil Gmail (`--archive-token-file`) et configurer l'agent Hermes mail #infra
   Agent : Unraid par ssh.
-- [ ] Sauvegarde du compte (`backend/services/userDataTransfer.js`) : commentaires, liens entre tâches, plans du jour, agendas abonnés et webhooks absents de l'export JSON ; l'amont les exporte depuis la v2.0.0 (`e77dc5298`), à adapter #web
+- [ ] Sauvegarde du compte (`backend/services/userDataTransfer.js`) : habitudes, pages et sections de projet, sessions de concentration absentes de l'export JSON (la copie SQLite les contient) #web
 - [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : `d69dc95bd` (v2.2.0, 2026-12-29), branche `chore/upstream-2026-12-29` à fusionner #infra
 
 ## Ideas

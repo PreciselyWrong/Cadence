@@ -37,9 +37,22 @@ const {
     UserGroupMember,
     GroupShare,
     GroupPermission,
+    Comment,
+    CommentReaction,
+    TaskRelation,
+    DailyPlan,
+    DailyPlanItem,
+    CalendarFeed,
+    Webhook,
+    UserTaskOrder,
+    UserProjectOrder,
+    UserAreaOrder,
+    UserGoalOrder,
+    UserProjectArea,
     sequelize,
 } = require('../models');
 const { getConfig } = require('../config/config');
+const secretCipher = require('../shared/crypto/secretCipher');
 const { isAdmin } = require('./rolesService');
 const { uid: generateUid } = require('../utils/uid');
 const packageJson = require('../../package.json');
@@ -305,6 +318,8 @@ async function exportOwnData(userId) {
             notification_preferences: user.notification_preferences,
             ai_profile: user.ai_profile,
             keyboard_shortcuts: user.keyboard_shortcuts,
+            onboarding_starter: user.onboarding_starter,
+            onboarded_at: user.onboarded_at,
             avatar_image_data: await readUploadedImage(
                 user.avatar_image,
                 'avatars'
@@ -333,7 +348,229 @@ async function exportOwnData(userId) {
                         : null,
                 linked_user_id: undefined,
             })),
+            ...(await exportLinkedRecords(userId)),
         },
+    };
+}
+
+const uidsOf = async (Model, ids) => {
+    const wanted = [...new Set(ids.filter(Boolean))];
+    if (!wanted.length) return {};
+    const rows = await Model.findAll({
+        where: { id: wanted },
+        attributes: ['id', 'uid'],
+        raw: true,
+    });
+    return Object.fromEntries(rows.map((r) => [r.id, r.uid]));
+};
+
+const PROJECT_SCOPE = /^project:(\d+)$/;
+
+// Raw queries skip the model's JSON parsing, and SQLite hands JSON columns
+// back as text.
+const jsonColumn = (value, fallback) => {
+    if (typeof value !== 'string') return value ?? fallback;
+    try {
+        return JSON.parse(value);
+    } catch (_) {
+        return fallback;
+    }
+};
+
+// 1.x SQLite backups can carry a settings object as JSON text (old migrations
+// wrote it that way). Store an object, and leave the setting alone when the
+// text is not one.
+const settingsObject = (value) => {
+    if (typeof value !== 'string') return value;
+    const parsed = jsonColumn(value, undefined);
+    return parsed && typeof parsed === 'object' ? parsed : undefined;
+};
+
+// Records that point at tasks, projects, areas and goals which can belong to
+// another account (a comment on a shared task, a plan item for a task shared
+// with this user). They reference those by uid and are restored once every
+// account's own rows exist. Calendar addresses and webhook urls and secrets
+// stay encrypted with this instance's key.
+async function exportLinkedRecords(userId) {
+    const ownTaskIds = (
+        await Task.findAll({
+            where: { user_id: userId },
+            attributes: ['id'],
+            raw: true,
+        })
+    ).map((t) => t.id);
+
+    const [
+        comments,
+        reactions,
+        relations,
+        plans,
+        feeds,
+        webhooks,
+        taskOrders,
+        projectOrders,
+        areaOrders,
+        goalOrders,
+        projectAreas,
+    ] = await Promise.all([
+        Comment.findAll({ where: { user_id: userId }, raw: true }),
+        CommentReaction.findAll({ where: { user_id: userId }, raw: true }),
+        ownTaskIds.length
+            ? TaskRelation.findAll({
+                  where: { source_task_id: ownTaskIds },
+                  raw: true,
+              })
+            : [],
+        DailyPlan.findAll({
+            where: { user_id: userId },
+            include: [{ model: DailyPlanItem, as: 'Items' }],
+        }),
+        CalendarFeed.findAll({ where: { user_id: userId }, raw: true }),
+        Webhook.findAll({ where: { user_id: userId }, raw: true }),
+        UserTaskOrder.findAll({ where: { user_id: userId }, raw: true }),
+        UserProjectOrder.findAll({ where: { user_id: userId }, raw: true }),
+        UserAreaOrder.findAll({ where: { user_id: userId }, raw: true }),
+        UserGoalOrder.findAll({ where: { user_id: userId }, raw: true }),
+        UserProjectArea.findAll({ where: { user_id: userId }, raw: true }),
+    ]);
+
+    const planItems = plans.flatMap((p) => p.Items || []);
+    const scopeProjectId = (scope) => {
+        const match = PROJECT_SCOPE.exec(scope || '');
+        return match ? Number(match[1]) : null;
+    };
+    const [taskUid, commentUid, projectUid, areaUid, goalUid] =
+        await Promise.all([
+            uidsOf(Task, [
+                ...comments.map((c) => c.task_id),
+                ...relations.flatMap((r) => [
+                    r.source_task_id,
+                    r.target_task_id,
+                ]),
+                ...planItems.map((i) => i.task_id),
+                ...taskOrders.map((o) => o.task_id),
+            ]),
+            uidsOf(Comment, [
+                ...comments.map((c) => c.parent_comment_id),
+                ...reactions.map((r) => r.comment_id),
+            ]),
+            uidsOf(Project, [
+                ...projectOrders.map((o) => o.project_id),
+                ...projectAreas.map((pa) => pa.project_id),
+                ...taskOrders.map((o) => scopeProjectId(o.scope)),
+            ]),
+            uidsOf(Area, [
+                ...areaOrders.map((o) => o.area_id),
+                ...projectAreas.map((pa) => pa.area_id),
+            ]),
+            uidsOf(
+                Goal,
+                goalOrders.map((o) => o.goal_id)
+            ),
+        ]);
+
+    return {
+        comments: comments
+            .filter((c) => taskUid[c.task_id])
+            .map((c) => ({
+                uid: c.uid,
+                task_uid: taskUid[c.task_id],
+                parent_comment_uid: commentUid[c.parent_comment_id] || null,
+                body: c.body,
+                mentioned_person_uids: jsonColumn(c.mentioned_person_uids, []),
+                deleted_at: c.deleted_at,
+                created_at: c.created_at,
+                updated_at: c.updated_at,
+            })),
+        comment_reactions: reactions
+            .filter((r) => commentUid[r.comment_id])
+            .map((r) => ({
+                comment_uid: commentUid[r.comment_id],
+                reaction_type: r.reaction_type,
+            })),
+        task_relations: relations
+            .filter(
+                (r) => taskUid[r.source_task_id] && taskUid[r.target_task_id]
+            )
+            .map((r) => ({
+                uid: r.uid,
+                source_task_uid: taskUid[r.source_task_id],
+                target_task_uid: taskUid[r.target_task_id],
+                relation_type: r.relation_type,
+                created_at: r.created_at,
+                updated_at: r.updated_at,
+            })),
+        daily_plans: plans.map((p) => ({
+            uid: p.uid,
+            plan_date: p.plan_date,
+            started_at: p.started_at,
+            ai_wrap_up: p.ai_wrap_up,
+            created_at: p.created_at,
+            updated_at: p.updated_at,
+            items: (p.Items || [])
+                .filter((i) => taskUid[i.task_id])
+                .map((i) => ({
+                    task_uid: taskUid[i.task_id],
+                    position: i.position,
+                    start_minute: i.start_minute,
+                    duration_minutes: i.duration_minutes,
+                })),
+        })),
+        calendar_feeds: feeds.map((f) => ({
+            uid: f.uid,
+            name: f.name,
+            url_encrypted: f.url_encrypted,
+            url_host: f.url_host,
+            color: f.color,
+            show_on_calendar: f.show_on_calendar,
+            created_at: f.created_at,
+            updated_at: f.updated_at,
+        })),
+        webhooks: webhooks.map((w) => ({
+            uid: w.uid,
+            name: w.name,
+            url: w.url,
+            secret: w.secret,
+            events: jsonColumn(w.events, []),
+            summary_hour: w.summary_hour,
+            enabled: w.enabled,
+        })),
+        task_orders: taskOrders
+            .filter((o) => taskUid[o.task_id])
+            .map((o) => {
+                const projectId = scopeProjectId(o.scope);
+                return {
+                    task_uid: taskUid[o.task_id],
+                    scope: projectId ? 'project' : o.scope,
+                    project_uid: projectId ? projectUid[projectId] : null,
+                    position: o.position,
+                };
+            })
+            .filter((o) => o.scope !== 'project' || o.project_uid),
+        project_orders: projectOrders
+            .filter((o) => projectUid[o.project_id])
+            .map((o) => ({
+                project_uid: projectUid[o.project_id],
+                position: o.position,
+            })),
+        area_orders: areaOrders
+            .filter((o) => areaUid[o.area_id])
+            .map((o) => ({
+                area_uid: areaUid[o.area_id],
+                position: o.position,
+            })),
+        goal_orders: goalOrders
+            .filter((o) => goalUid[o.goal_id])
+            .map((o) => ({
+                goal_uid: goalUid[o.goal_id],
+                position: o.position,
+            })),
+        project_areas: projectAreas
+            .filter((pa) => projectUid[pa.project_id])
+            .map((pa) => ({
+                project_uid: projectUid[pa.project_id],
+                area_uid: areaUid[pa.area_id] || null,
+            })),
     };
 }
 
@@ -446,9 +683,19 @@ async function exportUserData(userId) {
     return backup;
 }
 
-// Resolves a reference either by uid (format 2) or, for old backups, by the
-// source's numeric id, but only among the importing user's own rows.
-function makeResolver(userId, transaction) {
+// The source row's own dates, so an imported row keeps when it was made and
+// last changed instead of taking the import time.
+const keptDates = (src) => ({
+    created_at: src.created_at || undefined,
+    updated_at: src.updated_at || undefined,
+});
+
+// Resolves a reference by uid. Only old backups (before format 2) carry no
+// uids, so only they fall back to the source's numeric id, and only among the
+// importing user's own rows. A format 2 backup with a null uid means the
+// reference is gone (say the parent task was deleted), and its numeric id
+// would point at an unrelated row here.
+function makeResolver(userId, transaction, allowLegacyIds) {
     return async (Model, uid, legacyId, uidMap) => {
         if (uid && uidMap[uid]) return uidMap[uid];
         if (uid) {
@@ -459,7 +706,7 @@ function makeResolver(userId, transaction) {
             });
             if (row) return row.id;
         }
-        if (legacyId && !uid) {
+        if (allowLegacyIds && legacyId && !uid) {
             const row = await Model.findOne({
                 where: { id: legacyId, user_id: userId },
                 attributes: ['id'],
@@ -576,7 +823,11 @@ async function importOwnData(
     };
     const writtenFiles = [];
     const transaction = await sequelize.transaction();
-    const resolve = makeResolver(userId, transaction);
+    const resolve = makeResolver(
+        userId,
+        transaction,
+        !(Number(backupData.format) >= 2)
+    );
 
     // uids are unique across the whole table, not per user. A row with the
     // backup's uid that belongs to this user is the same record (skip); one
@@ -597,13 +848,15 @@ async function importOwnData(
             count(key, 'skipped');
             return { row: null, created: false };
         }
+        const fields = await build();
         const row = await Model.create(
             {
-                ...(await build()),
+                ...fields,
                 uid: existing ? generateUid() : uid,
                 user_id: userId,
             },
-            { transaction }
+            // silent keeps the backup's updated_at instead of now
+            { transaction, silent: !!fields.updated_at }
         );
         count(key, 'created');
         uidMaps[key][uid] = row.id;
@@ -670,13 +923,21 @@ async function importOwnData(
                 telegram_allowed_users: bu.telegram_allowed_users,
                 task_summary_enabled: bu.task_summary_enabled,
                 task_summary_frequency: bu.task_summary_frequency,
-                features: bu.features,
-                today_settings: bu.today_settings,
-                sidebar_settings: bu.sidebar_settings,
-                ui_settings: bu.ui_settings,
-                notification_preferences: bu.notification_preferences,
+                features: settingsObject(bu.features),
+                today_settings: settingsObject(bu.today_settings),
+                sidebar_settings: settingsObject(bu.sidebar_settings),
+                ui_settings: settingsObject(bu.ui_settings),
+                notification_preferences: settingsObject(
+                    bu.notification_preferences
+                ),
                 ai_profile: bu.ai_profile,
-                keyboard_shortcuts: bu.keyboard_shortcuts,
+                keyboard_shortcuts: settingsObject(bu.keyboard_shortcuts),
+                // A restored account is one already in use, so it skips the welcome
+                // page. Backups made before these were exported carry neither.
+                onboarding_starter:
+                    bu.onboarding_starter || user.onboarding_starter || 'empty',
+                onboarded_at:
+                    bu.onboarded_at || user.onboarded_at || new Date(),
             };
             for (const key of Object.keys(profileUpdates)) {
                 if (profileUpdates[key] === undefined)
@@ -712,14 +973,17 @@ async function importOwnData(
                 continue;
             }
             await upsertByUid(Tag, 'tags', tag.uid, async () => ({
+                ...keptDates(tag),
                 name: tag.name,
                 tag_type: tag.tag_type || 'user',
                 pinned: !!tag.pinned,
+                color: tag.color || null,
             }));
         }
 
         for (const area of d.areas || []) {
             await upsertByUid(Area, 'areas', area.uid, async () => ({
+                ...keptDates(area),
                 name: area.name,
                 description: area.description,
                 color: area.color,
@@ -728,6 +992,7 @@ async function importOwnData(
 
         for (const goal of d.goals || []) {
             await upsertByUid(Goal, 'goals', goal.uid, async () => ({
+                ...keptDates(goal),
                 title: goal.title,
                 why: goal.why,
                 horizon: goal.horizon,
@@ -827,6 +1092,7 @@ async function importOwnData(
                         }
                     }
                     return {
+                        ...keptDates(project),
                         name: project.name,
                         description: project.description,
                         pin_to_sidebar: project.pin_to_sidebar,
@@ -839,6 +1105,9 @@ async function importOwnData(
                         task_show_completed: project.task_show_completed,
                         task_sort_order: project.task_sort_order,
                         status: project.status || project.state,
+                        // Without it the save hook stamps every finished
+                        // project as completed at import time.
+                        completed_at: project.completed_at ?? null,
                         is_maintenance: !!project.is_maintenance,
                         is_template: !!project.is_template,
                         template_category: project.template_category ?? null,
@@ -903,8 +1172,10 @@ async function importOwnData(
                 'tasks',
                 task.uid,
                 async () => ({
+                    ...keptDates(task),
                     name: task.name,
                     due_date: task.due_date,
+                    due_has_time: !!task.due_has_time,
                     defer_until: task.defer_until,
                     start_date: task.start_date ?? null,
                     start_has_time: !!task.start_has_time,
@@ -1039,7 +1310,7 @@ async function importOwnData(
             );
             if (recurringId) updates.recurring_parent_id = recurringId;
             if (Object.keys(updates).length)
-                await row.update(updates, { transaction });
+                await row.update(updates, { transaction, silent: true });
         }
 
         for (const note of d.notes || []) {
@@ -1048,6 +1319,7 @@ async function importOwnData(
                 'notes',
                 note.uid,
                 async () => ({
+                    ...keptDates(note),
                     title: note.title,
                     content: note.content,
                     color: note.color,
@@ -1074,7 +1346,10 @@ async function importOwnData(
                     renamed
                 );
                 if (content !== row.content) {
-                    await row.update({ content }, { transaction });
+                    await row.update(
+                        { content },
+                        { transaction, silent: true }
+                    );
                 }
             }
             if (created && note.tag_uids?.length) {
@@ -1091,6 +1366,7 @@ async function importOwnData(
                 'inbox_items',
                 item.uid,
                 async () => ({
+                    ...keptDates(item),
                     content: item.content,
                     title: item.title,
                     status: item.status,
@@ -1109,6 +1385,7 @@ async function importOwnData(
 
         for (const view of d.views || []) {
             await upsertByUid(View, 'views', view.uid, async () => ({
+                ...keptDates(view),
                 name: view.name,
                 search_query: view.search_query,
                 filters: view.filters,
@@ -1123,7 +1400,7 @@ async function importOwnData(
         }
 
         await transaction.commit();
-        return { stats, uidRenames };
+        return { stats, uidRenames, personUids: uidMaps.people };
     } catch (error) {
         await transaction.rollback();
         for (const { dir, name } of writtenFiles) {
@@ -1389,6 +1666,351 @@ async function restoreSharing(userId, instance, ctx, renames, stats) {
     }
 }
 
+const LINKED_STAT_KEYS = [
+    'comments',
+    'task_events',
+    'task_relations',
+    'daily_plans',
+    'calendar_feeds',
+    'webhooks',
+    'orders',
+];
+
+// A stored secret only comes across when this instance's key can read it,
+// otherwise the restored feed or webhook could never be used.
+const readableHere = (...values) => {
+    try {
+        for (const value of values) secretCipher.decrypt(value);
+        return true;
+    } catch (_) {
+        return false;
+    }
+};
+
+// Restores the records exportLinkedRecords carries, for every account of the
+// restore at once, after all of their own rows exist. A reference only links
+// to a row restored or matched by this restore, never to some other row on
+// this instance that happens to share the uid.
+async function restoreLinkedRecords(entries, renames, personUids, stats) {
+    for (const key of LINKED_STAT_KEYS) {
+        stats[key] = stats[key] || { created: 0, skipped: 0 };
+    }
+    const count = (key, created) => {
+        stats[key][created ? 'created' : 'skipped'] += 1;
+    };
+
+    const transaction = await sequelize.transaction();
+    try {
+        const idCache = {};
+        const idOf = async (Model, key, uid) => {
+            const localUid = uid ? renames[key]?.[uid] : null;
+            if (!localUid) return null;
+            const cacheKey = `${key}:${localUid}`;
+            if (!(cacheKey in idCache)) {
+                const row = await Model.findOne({
+                    where: { uid: localUid },
+                    attributes: ['id'],
+                    transaction,
+                });
+                idCache[cacheKey] = row ? row.id : null;
+            }
+            return idCache[cacheKey];
+        };
+        const taskId = (uid) => idOf(Task, 'tasks', uid);
+        const projectId = (uid) => idOf(Project, 'projects', uid);
+        const areaId = (uid) => idOf(Area, 'areas', uid);
+        const goalId = (uid) => idOf(Goal, 'goals', uid);
+
+        // A uid taken by another account's row gets a fresh one, as in
+        // upsertByUid. Returns the existing row when this account has it.
+        const claimUid = async (Model, uid, userId) => {
+            const existing = uid
+                ? await Model.findOne({ where: { uid }, transaction })
+                : null;
+            if (existing && existing.user_id === userId) {
+                return { existing };
+            }
+            return { uid: !uid || existing ? generateUid() : uid };
+        };
+
+        const commentIds = {};
+        const createdComments = [];
+        for (const { userId, data } of entries) {
+            for (const c of data.comments || []) {
+                const claim = await claimUid(Comment, c.uid, userId);
+                if (claim.existing) {
+                    commentIds[c.uid] = claim.existing.id;
+                    count('comments', false);
+                    continue;
+                }
+                const task = await taskId(c.task_uid);
+                if (!task) {
+                    count('comments', false);
+                    continue;
+                }
+                const row = await Comment.create(
+                    {
+                        uid: claim.uid,
+                        task_id: task,
+                        user_id: userId,
+                        body: c.body,
+                        mentioned_person_uids: (c.mentioned_person_uids || [])
+                            .map((uid) => personUids[uid])
+                            .filter(Boolean),
+                        deleted_at: c.deleted_at || null,
+                        ...keptDates(c),
+                    },
+                    { transaction, silent: !!c.updated_at }
+                );
+                commentIds[c.uid] = row.id;
+                createdComments.push({ row, parentUid: c.parent_comment_uid });
+                count('comments', true);
+            }
+        }
+        for (const { row, parentUid } of createdComments) {
+            const parentId = parentUid ? commentIds[parentUid] : null;
+            if (parentId) {
+                await row.update(
+                    { parent_comment_id: parentId },
+                    { transaction, silent: true }
+                );
+            }
+        }
+
+        // Task history is exported as raw rows keyed by the old numeric task
+        // id, so map it back through the task uids of every account in the
+        // backup (an event can sit on another account's shared task).
+        const exportedTaskUid = {};
+        for (const { data } of entries) {
+            for (const t of data.tasks || []) {
+                if (t.id != null && t.uid) exportedTaskUid[t.id] = t.uid;
+            }
+        }
+        for (const { userId, data } of entries) {
+            for (const e of data.task_events || []) {
+                const task = await taskId(exportedTaskUid[e.task_id]);
+                if (!task || !e.event_type) {
+                    count('task_events', false);
+                    continue;
+                }
+                try {
+                    const [, created] = await TaskEvent.findOrCreate({
+                        where: {
+                            task_id: task,
+                            user_id: userId,
+                            event_type: e.event_type,
+                            field_name: e.field_name ?? null,
+                            created_at: e.created_at,
+                        },
+                        defaults: {
+                            old_value: e.old_value ?? null,
+                            new_value: e.new_value ?? null,
+                            metadata: e.metadata ?? null,
+                        },
+                        transaction,
+                    });
+                    count('task_events', created);
+                } catch (error) {
+                    // An event type this release no longer knows. Validation
+                    // runs before the insert, so the transaction is intact.
+                    if (error.name !== 'SequelizeValidationError') throw error;
+                    count('task_events', false);
+                }
+            }
+        }
+
+        for (const { userId, data } of entries) {
+            for (const r of data.comment_reactions || []) {
+                const commentId = commentIds[r.comment_uid];
+                if (!commentId) continue;
+                await CommentReaction.findOrCreate({
+                    where: { comment_id: commentId, user_id: userId },
+                    defaults: { reaction_type: r.reaction_type },
+                    transaction,
+                });
+            }
+
+            for (const r of data.task_relations || []) {
+                const source = await taskId(r.source_task_uid);
+                const target = await taskId(r.target_task_uid);
+                if (!source || !target || source === target) {
+                    count('task_relations', false);
+                    continue;
+                }
+                const taken = await TaskRelation.findOne({
+                    where: { uid: r.uid },
+                    attributes: ['id'],
+                    transaction,
+                });
+                const [, created] = await TaskRelation.findOrCreate({
+                    where: {
+                        source_task_id: source,
+                        target_task_id: target,
+                        relation_type: r.relation_type,
+                    },
+                    defaults: {
+                        uid: taken || !r.uid ? generateUid() : r.uid,
+                        created_by_user_id: userId,
+                        ...keptDates(r),
+                    },
+                    transaction,
+                    silent: !!r.updated_at,
+                });
+                count('task_relations', created);
+            }
+
+            for (const p of data.daily_plans || []) {
+                let plan = await DailyPlan.findOne({
+                    where: { user_id: userId, plan_date: p.plan_date },
+                    transaction,
+                });
+                if (plan) {
+                    count('daily_plans', false);
+                } else {
+                    const claim = await claimUid(DailyPlan, p.uid, userId);
+                    plan = await DailyPlan.create(
+                        {
+                            uid: claim.uid || generateUid(),
+                            user_id: userId,
+                            plan_date: p.plan_date,
+                            started_at: p.started_at || null,
+                            ai_wrap_up: p.ai_wrap_up ?? null,
+                            ...keptDates(p),
+                        },
+                        { transaction, silent: !!p.updated_at }
+                    );
+                    count('daily_plans', true);
+                }
+                for (const item of p.items || []) {
+                    const task = await taskId(item.task_uid);
+                    if (!task) continue;
+                    await DailyPlanItem.findOrCreate({
+                        where: { daily_plan_id: plan.id, task_id: task },
+                        defaults: {
+                            position: item.position ?? 0,
+                            start_minute: item.start_minute ?? null,
+                            duration_minutes: item.duration_minutes ?? 30,
+                        },
+                        transaction,
+                    });
+                }
+            }
+
+            for (const f of data.calendar_feeds || []) {
+                const claim = await claimUid(CalendarFeed, f.uid, userId);
+                if (claim.existing || !readableHere(f.url_encrypted)) {
+                    count('calendar_feeds', false);
+                    continue;
+                }
+                await CalendarFeed.create(
+                    {
+                        uid: claim.uid,
+                        user_id: userId,
+                        name: f.name,
+                        url_encrypted: f.url_encrypted,
+                        url_host: f.url_host,
+                        color: f.color ?? null,
+                        show_on_calendar: f.show_on_calendar !== false,
+                        ...keptDates(f),
+                    },
+                    { transaction, silent: !!f.updated_at }
+                );
+                count('calendar_feeds', true);
+            }
+
+            for (const w of data.webhooks || []) {
+                const claim = await claimUid(Webhook, w.uid, userId);
+                if (claim.existing || !readableHere(w.url, w.secret)) {
+                    count('webhooks', false);
+                    continue;
+                }
+                await Webhook.create(
+                    {
+                        uid: claim.uid,
+                        user_id: userId,
+                        name: w.name,
+                        url: w.url,
+                        secret: w.secret,
+                        events: w.events || [],
+                        summary_hour: w.summary_hour ?? 8,
+                        enabled: w.enabled !== false,
+                    },
+                    { transaction }
+                );
+                count('webhooks', true);
+            }
+
+            const placeOrder = async (Model, where, position) => {
+                const [, created] = await Model.findOrCreate({
+                    where: { user_id: userId, ...where },
+                    defaults: { position },
+                    transaction,
+                });
+                count('orders', created);
+            };
+            for (const o of data.task_orders || []) {
+                const task = await taskId(o.task_uid);
+                let scope = o.scope;
+                if (o.scope === 'project') {
+                    const project = await projectId(o.project_uid);
+                    scope = project ? `project:${project}` : null;
+                }
+                if (!task || !scope) continue;
+                await placeOrder(
+                    UserTaskOrder,
+                    { task_id: task, scope },
+                    o.position
+                );
+            }
+            for (const o of data.project_orders || []) {
+                const project = await projectId(o.project_uid);
+                if (project) {
+                    await placeOrder(
+                        UserProjectOrder,
+                        { project_id: project },
+                        o.position
+                    );
+                }
+            }
+            for (const o of data.area_orders || []) {
+                const area = await areaId(o.area_uid);
+                if (area) {
+                    await placeOrder(
+                        UserAreaOrder,
+                        { area_id: area },
+                        o.position
+                    );
+                }
+            }
+            for (const o of data.goal_orders || []) {
+                const goal = await goalId(o.goal_uid);
+                if (goal) {
+                    await placeOrder(
+                        UserGoalOrder,
+                        { goal_id: goal },
+                        o.position
+                    );
+                }
+            }
+            for (const pa of data.project_areas || []) {
+                const project = await projectId(pa.project_uid);
+                if (!project) continue;
+                const [, created] = await UserProjectArea.findOrCreate({
+                    where: { user_id: userId, project_id: project },
+                    defaults: { area_id: await areaId(pa.area_uid) },
+                    transaction,
+                });
+                count('orders', created);
+            }
+        }
+
+        await transaction.commit();
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
+    }
+}
+
 const addStats = (total, part) => {
     for (const [key, value] of Object.entries(part)) {
         total[key] = total[key] || { created: 0, skipped: 0 };
@@ -1405,7 +2027,19 @@ async function importUserData(userId, backupData, options = { merge: true }) {
         !isHosted() &&
         (await isAdmin(userId));
     if (!restoreInstance) {
-        const { stats } = await importOwnData(userId, backupData, options);
+        const { stats, uidRenames, personUids } = await importOwnData(
+            userId,
+            backupData,
+            options
+        );
+        if (options.merge !== false) {
+            await restoreLinkedRecords(
+                [{ userId, data: backupData.data }],
+                uidRenames,
+                personUids,
+                stats
+            );
+        }
         return stats;
     }
 
@@ -1433,6 +2067,8 @@ async function importUserData(userId, backupData, options = { merge: true }) {
     const own = await importOwnData(userId, backupData, options, ctx);
     const stats = own.stats;
     collect(own.uidRenames);
+    const personUids = { ...ctx.personUids, ...own.personUids };
+    const linked = [{ userId, data: backupData.data }];
     for (const { account, backup } of instance.accounts || []) {
         const accountId = ctx.userIdByUid[account?.uid];
         // The importer's own entry is the top-level data, restored above.
@@ -1440,8 +2076,11 @@ async function importUserData(userId, backupData, options = { merge: true }) {
         const result = await importOwnData(accountId, backup, options, ctx);
         addStats(stats, result.stats);
         collect(result.uidRenames);
+        Object.assign(personUids, result.personUids);
+        linked.push({ userId: accountId, data: backup.data });
     }
 
+    await restoreLinkedRecords(linked, renames, personUids, stats);
     await restoreSharing(userId, instance, ctx, renames, extra);
     return { ...stats, ...extra };
 }

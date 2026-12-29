@@ -14,7 +14,7 @@ Cadence automatically creates SQLite database file backups before migrations and
 > 0 3 * * * pg_dump "$DATABASE_URL" | gzip > /var/backups/tududi/tududi-$(date +\%F).sql.gz
 > ```
 >
-> Restore with `psql "$DATABASE_URL" < backup.sql`. The per-user JSON export/import in the app works the same on both engines.
+> Restore with `psql "$DATABASE_URL" < backup.sql`. The per-user JSON export/import in the app works the same on both engines. It carries comments, reactions, task relations, task history, daily plans, calendar feeds, webhooks and manual orders by uid (feed addresses and webhook secrets stay encrypted and are skipped when this instance's key cannot read them); it does not carry habits, project pages, project sections or focus sessions.
 
 ---
 

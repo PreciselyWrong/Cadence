@@ -87,7 +87,9 @@ A complete example with a built-in PostgreSQL service is provided (`docs/example
 3. Profile › Backup & Restore › **Import from File**, choose the file, then **Restore Backup**. The import merges: an item whose identifier already exists is skipped.
 4. Check your data, then stop the old instance. Keep its `db` folder for a few days.
 
-What the backup does not contain: API keys, shares and permissions, sessions. Recreate the keys (Profile › API Keys) and reconnect the clients (Android, Linux client).
+The backup also carries comments and reactions, links between tasks, task history, day plans, subscribed calendars, webhooks and your manual orders. Calendar addresses and webhook secrets stay encrypted: they come back only on an instance that uses the same encryption key (`CADENCE_OIDC_SECRET_ENCRYPTION_KEY`, otherwise `CADENCE_SESSION_SECRET`); otherwise they are skipped and you add them again.
+
+What the backup does not contain: habits and their entries, project pages (links) and board sections, focus sessions, API keys, sessions. To keep those, copy the database itself (see below). Recreate the keys (Profile › API Keys) and reconnect the clients (Android, Linux client).
 
 ## Backups
 
