@@ -3,10 +3,10 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main` poussé en 2026.12.29 (Android 1.51.1), pas encore publié : la prod reste en 2026.12.21 | Arbre: `AGENTS.md` modifié, non commité, sans rapport
-Tests: reprise de l'amont v2.2.0 verte sur SQLite et PostgreSQL 16, frontend, typage et lint (2026-12-29)
-Bloqueur: GitHub refuse de lancer Actions sur le dépôt (« Actions has been disabled for this repository »), donc pas d'image Docker
-Prochaine action: réactiver Actions sur GitHub, lancer le workflow « Custom Docker image » sur `main`, puis `scripts/publish-prod.sh` ; ensuite essayer « Se désabonner » sur une vraie newsletter, puis trancher les reprises de l'amont laissées de côté
+Branche: `main`, Cadence 2026.12.29 en prod, Android 1.51.2 installé sur le téléphone | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Tests: reprise de l'amont v2.2.0 verte sur SQLite et PostgreSQL 16 ; Android 1457 tests verts (2026-12-29)
+Bloqueur: aucun
+Prochaine action: essayer « Se désabonner » sur une vraie newsletter, puis trancher les reprises de l'amont laissées de côté
 
 ## Now
 
