@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -23,8 +24,13 @@ data class InboxRow(
     val pendingSync: Boolean,
 )
 
+/*
+ * Les listes complètes se lisent dans une transaction : au-delà de 2 Mo, SQLite les rend en plusieurs fenêtres,
+ * et une synchro qui écrit entre deux fenêtres faisait planter l'app (« Couldn't read row »).
+ */
 @Dao
 interface TaskDao {
+    @Transaction
     @Query(
         """SELECT tasks.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'task' AND outbox.uid = tasks.uid) AS pendingSync,
         tasks.sourceKey IS NOT NULL AS fileBacked,
@@ -33,6 +39,7 @@ interface TaskDao {
     )
     fun observeTopLevel(): Flow<List<TaskRow>>
 
+    @Transaction
     @Query(
         """SELECT tasks.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'task' AND outbox.uid = tasks.uid) AS pendingSync,
         tasks.sourceKey IS NOT NULL AS fileBacked,
@@ -49,6 +56,7 @@ interface TaskDao {
     )
     fun observeOne(uid: String): Flow<TaskRow?>
 
+    @Transaction
     @Query(
         """SELECT tasks.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'task' AND outbox.uid = tasks.uid) AS pendingSync,
         tasks.sourceKey IS NOT NULL AS fileBacked,
@@ -193,6 +201,7 @@ data class NoteRow(
 
 @Dao
 interface NoteDao {
+    @Transaction
     @Query(
         """SELECT notes.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'note' AND outbox.uid = notes.uid) AS pendingSync
         FROM notes ORDER BY pinned DESC, updatedAtRaw DESC""",
@@ -240,6 +249,7 @@ data class LinkRow(
 
 @Dao
 interface LinkDao {
+    @Transaction
     @Query(
         """SELECT links.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'link' AND outbox.uid = links.uid) AS pendingSync
         FROM links ORDER BY createdAtRaw DESC""",
@@ -269,6 +279,7 @@ interface LinkDao {
 
 @Dao
 interface InboxDao {
+    @Transaction
     @Query(
         """SELECT inbox_items.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'inbox_item' AND outbox.uid = inbox_items.uid) AS pendingSync
         FROM inbox_items WHERE status NOT IN ('processed', 'deleted', 'trashed') ORDER BY createdAtRaw DESC""",
@@ -384,6 +395,7 @@ data class CommentRow(
 
 @Dao
 interface CommentDao {
+    @Transaction
     @Query(
         """SELECT comments.*, EXISTS(SELECT 1 FROM outbox WHERE outbox.entity = 'comment' AND outbox.uid = comments.uid) AS pendingSync
         FROM comments WHERE taskUid = :taskUid AND deletedAtRaw IS NULL AND EXISTS(SELECT 1 FROM tasks WHERE tasks.uid = comments.taskUid) ORDER BY createdAtRaw ASC, uid ASC""",

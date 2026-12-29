@@ -17,7 +17,7 @@ Correctifs repris de l'amont tududi jusqu'à la v2.2.0 (`docs/fork/FORK.md`).
 - **Agendas** : abonnements jusqu'à 50 Mo ; le mois suivant n'est plus sauté depuis un 29, 30 ou 31.
 - **Tâches** : une sous-tâche suit le projet, la zone et l'objectif de sa tâche ; les tâches annulées ou archivées ne comptent plus comme ouvertes.
 - **MCP** : `list_tasks` et `create_task` refusent un champ inconnu au lieu de l'ignorer.
-- Publication d'Android 1.51.1.
+- Publication d'Android 1.51.2, qui corrige aussi un plantage du téléphone pendant une synchro.
 
 ## 2026.12.21
 
