@@ -3,10 +3,10 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `feat/moins-de-bruit`, locale, non poussée ni fusionnée ; `main` en prod | Arbre: `AGENTS.md` modifié, non commité, sans rapport
-Tests: frontend Triage (70), backend mail et MCP (664), Android `MailDeckTest` et `MailCardTest`, ESLint et typage verts (2026-12-21) ; masquage d'un événement essayé dans le navigateur, désabonnement pas encore essayé sur un vrai mail
-Bloqueur: accord de Nicolas pour fusionner et publier
-Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANGELOG.md`, `cadenceVersion`, publication web et Android
+Branche: `main`, Cadence 2026.12.29 et Android 1.51.1 | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Tests: reprise de l'amont v2.2.0 verte sur SQLite et PostgreSQL 16, frontend, typage et lint (2026-12-29)
+Bloqueur: aucun
+Prochaine action: essayer « Se désabonner » sur une vraie newsletter, puis trancher les reprises de l'amont laissées de côté
 
 ## Now
 
@@ -16,7 +16,7 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 - [x] Mails un par un : écran « N mails à archiver » retiré, web et Android #web #android
 - [x] Web : cocher un événement du calendrier le masque dans Cadence, « Annuler » et « Réafficher » dans Réglages › Agendas #web
 - [x] Mails : « Se désabonner » sur la carte d'une newsletter, web et Android (`docs/43-mail-triage.md`, « Unsubscribe ») #web #android
-- [ ] Mettre en prod `feat/moins-de-bruit` (web et Android) #humain
+- [x] Mettre en prod `feat/moins-de-bruit` (web et Android) : Cadence 2026.12.21
 - [ ] Après la mise en prod : essayer « Se désabonner » sur une vraie newsletter (capgw doit être déployé, dépôt Hermes-securite) #humain
 - [ ] Android : la coche d'un événement du calendrier reste sur le téléphone ; la synchroniser avec le masquage du web (`hidden_calendar_events`) #android
 - [ ] AGENTS.md : la règle ⛔ sur `TUDUDI_*` cite encore `env-compat.js`, retiré ; à corriger quand les modifs non commitées d'AGENTS.md seront tranchées #doc
@@ -31,7 +31,7 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 - [ ] Redéployer l'outil Gmail (`--archive-token-file`) et configurer l'agent Hermes mail #infra
   Agent : Unraid par ssh.
 - [ ] Sauvegarde du compte (`backend/services/userDataTransfer.js`) : habitudes, pages et sections de projet, sessions de concentration absentes de l'export JSON (la copie SQLite les contient) #web
-- [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : `d69dc95bd` (v2.2.0, 2026-12-29), branche `chore/upstream-2026-12-29` à fusionner #infra
+- [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : `d69dc95bd` (v2.2.0, 2026-12-29), fusionné #infra
 
 ## Ideas
 

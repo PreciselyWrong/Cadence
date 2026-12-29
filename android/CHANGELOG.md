@@ -1,3 +1,7 @@
+## [1.51.1] : 29 décembre 2026
+
+- Récurrences : même calcul que le serveur pour les mois et les semaines « tous les N », et le dernier jour d'une série coupée est le bon dans tous les fuseaux.
+
 ## [1.51.0] : 21 décembre 2026
 
 - Mails un par un : l'écran « N mails à archiver » disparaît, chaque mail se décide sur sa carte.

@@ -4,6 +4,21 @@ Une entrée par mise en production du serveur et du web, la plus récente en hau
 
 Avant 2026.11.19 : pas de numéro propre ; l'historique est dans `git log` et `docs/fork/FORK.md`.
 
+## 2026.12.29
+
+Correctifs repris de l'amont tududi jusqu'à la v2.2.0 (`docs/fork/FORK.md`).
+
+- **Récurrences** : une tâche mensuelle, hebdomadaire ou « tous les N » tombe sur le bon jour dans tous les fuseaux et au changement d'heure ; le dernier jour d'une série est inclus.
+- **Sécurité** : six accès ou fuites d'informations entre comptes fermés, un collaborateur ne peut plus déplacer les éléments du propriétaire, limites de débit appliquées avant l'authentification, dépendances npm corrigées.
+- **Hors ligne** : mots de passe, codes et clés ne sont plus gardés dans la file d'attente du navigateur.
+- **Sauvegarde du compte** : l'export contient aussi commentaires, liens entre tâches, plans du jour, agendas abonnés, webhooks et ordres de tri.
+- **Notes** : un clic ouvre un lien, les adresses nues deviennent des liens.
+- **Recherche** : filtre « sans zone », et une réponse en retard ne remplace plus la bonne.
+- **Agendas** : abonnements jusqu'à 50 Mo ; le mois suivant n'est plus sauté depuis un 29, 30 ou 31.
+- **Tâches** : une sous-tâche suit le projet, la zone et l'objectif de sa tâche ; les tâches annulées ou archivées ne comptent plus comme ouvertes.
+- **MCP** : `list_tasks` et `create_task` refusent un champ inconnu au lieu de l'ignorer.
+- Publication d'Android 1.51.1.
+
 ## 2026.12.21
 
 - **Mails un par un** : l'écran « N mails à archiver » disparaît, chaque mail se décide sur sa carte.
