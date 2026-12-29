@@ -3,10 +3,10 @@
 Décisions, références et pièges du fork : [docs/fork/DECISIONS.md](docs/fork/DECISIONS.md).
 
 ## État actuel
-Branche: `main`, Cadence 2026.12.29 et Android 1.51.1 | Arbre: `AGENTS.md` modifié, non commité, sans rapport
+Branche: `main` poussé en 2026.12.29 (Android 1.51.1), pas encore publié : la prod reste en 2026.12.21 | Arbre: `AGENTS.md` modifié, non commité, sans rapport
 Tests: reprise de l'amont v2.2.0 verte sur SQLite et PostgreSQL 16, frontend, typage et lint (2026-12-29)
-Bloqueur: aucun
-Prochaine action: essayer « Se désabonner » sur une vraie newsletter, puis trancher les reprises de l'amont laissées de côté
+Bloqueur: GitHub refuse de lancer Actions sur le dépôt (« Actions has been disabled for this repository »), donc pas d'image Docker
+Prochaine action: réactiver Actions sur GitHub, lancer le workflow « Custom Docker image » sur `main`, puis `scripts/publish-prod.sh` ; ensuite essayer « Se désabonner » sur une vraie newsletter, puis trancher les reprises de l'amont laissées de côté
 
 ## Now
 
@@ -32,6 +32,8 @@ Prochaine action: essayer « Se désabonner » sur une vraie newsletter, puis tr
   Agent : Unraid par ssh.
 - [ ] Sauvegarde du compte (`backend/services/userDataTransfer.js`) : habitudes, pages et sections de projet, sessions de concentration absentes de l'export JSON (la copie SQLite les contient) #web
 - [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : `d69dc95bd` (v2.2.0, 2026-12-29), fusionné #infra
+
+- [ ] « Docker upgrade test » (job GitHub planifié) échoue depuis le 2026-11-30 : 12 contrôles, dont la connexion après mise à niveau d'une ancienne base SQLite #test
 
 ## Ideas
 
