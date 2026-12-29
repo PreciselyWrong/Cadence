@@ -31,7 +31,8 @@ Prochaine action: après accord, fusionner dans `main`, entrée `docs/fork/CHANG
 - [ ] Ouvrir les issues amont et envoyer les PR préparées (`docs/fork/upstream-prs/`) #humain
 - [ ] Redéployer l'outil Gmail (`--archive-token-file`) et configurer l'agent Hermes mail #infra
   Agent : Unraid par ssh.
-- [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : v2.1.0 #infra
+- [ ] Sauvegarde du compte (`backend/services/userDataTransfer.js`) : commentaires, liens entre tâches, plans du jour, agendas abonnés et webhooks absents de l'export JSON ; l'amont les exporte depuis la v2.0.0 (`e77dc5298`), à adapter #web
+- [ ] Amont (`chrisvel/tududi`) : relire les tris du job hebdomadaire T3 Code (lundi 9 h, branche `chore/upstream-*`, procédure dans `docs/fork/FORK.md`) ; dernier commit revu : `d69dc95bd` (v2.2.0, 2026-12-29), branche `chore/upstream-2026-12-29` à fusionner #infra
 
 ## Ideas
 

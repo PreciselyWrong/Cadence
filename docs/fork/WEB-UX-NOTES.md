@@ -1222,3 +1222,8 @@ Une ligne discrète en haut de toutes les pages tant qu'un message d'agent (noti
 - **Décision** : dans la vue Mois, au-delà de trois entrées une case en montre deux et un « +N » cliquable qui liste les autres ; les tâches passent avant les habitudes. **Android** : à vérifier (`AgendaMonthAndList.kt`, vue mois).
 - **Décision** : une habitude qui demande plusieurs séances par période se remplit des séances faites et dit « 2 sur 3 cette semaine » (et non une carte presque pleine marquée « À faire »). **Android** : le libellé « séances restantes » existe (`HabitsTodayScreen.kt`), le remplissage des cartes est à vérifier.
 - **Décision** : sur la feuille de route, un libellé d'objectif retourné près du bord droit prend sa propre ligne s'il recouvre le précédent. **Android** : pas de feuille de route.
+
+### 2026-12-29 : liens des notes ouverts d'un simple clic (amont #2135)
+
+- **Décision** : un lien affiché par son seul texte (curseur ailleurs), adresse nue comprise, s'ouvre d'un simple clic ; curseur dedans, le clic place le curseur et Ctrl/Cmd+clic ouvre.
+- **Android** : rien à reprendre, les liens y sont déjà ouverts au toucher en lecture.

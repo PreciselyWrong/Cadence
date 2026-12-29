@@ -78,7 +78,7 @@ Typing `/` at the start of a line or after a space opens the **command menu**: h
 
 - **Inserting**: typing `[[` opens note search; when no note has the typed title, the menu offers **Create note "..."** and links it in one step. Typing `@` at the start of a word opens the list of people (arrows, Enter or Tab, Esc); the choice is saved as `@[Name](person:...)`. An `@` in the middle of a word (email address) opens nothing.
 - **Unknown target**: a faded "+" chip. A click creates the note (and opens it) or the task (and opens its panel). Closing a `[[Title]]` by hand or Ctrl/Cmd-clicking a link to a missing note also asks whether to create it (Enter creates, Esc ignores). Message: "No note called "Title" yet. Create it?"
-- **Opening**: Ctrl/Cmd-click a link in the editor; a simple click when reading.
+- **Opening**: a simple click opens a link shown as its text, bare addresses included. When the cursor is inside the link its source shows, a click places the cursor, and Ctrl/Cmd-click opens it.
 - **In code** (inline or block), nothing is a link.
 - `[[task:...]]` names are resolved among the tasks you can open (100 names at most per page).
 - A **public page** only shows linked public notes; a task or a mention stays a chip without a link there, and a link to a private note shows a padlock.

@@ -1,4 +1,4 @@
-// scripts/user-create.js runs at container startup when TUDUDI_USER_EMAIL is
+// scripts/user-create.js runs at container startup when CADENCE_USER_EMAIL is
 // set (cmd/start.sh), so what it prints ends up in the application log. It
 // must not print the full email address (#2158).
 

@@ -53,7 +53,7 @@ Only names are given; default values and details are in `.env.example`.
 | Browser push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (generated on first use; only set to share a pair between several instances) |
 | SSO sign-in | `OIDC_ENABLED`, `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
 | Calendars | `CALDAV_ENABLED`, `CALDAV_ALLOW_PRIVATE_HOSTS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
-| AI (OpenAI-compatible provider) | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` |
+| AI (OpenAI-compatible provider) | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_EXTRA_BODY` (a JSON object merged into every AI request) |
 
 ### Google Calendar and Tasks
 

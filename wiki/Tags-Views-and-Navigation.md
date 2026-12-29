@@ -83,7 +83,7 @@ A **view** is a saved search: it keeps your criteria, never the items, and is re
 ### Create a view
 
 - **From the sidebar (Minimal interface).** The **+** of the "Views" section opens "New view" with no prior search: **Name** (required), **Project**, **Tag** and **Priority** (each restricts the view, or "Any" accepts them all), **Due** (Today, Next 7 days, Overdue, No due date), **Status** (Open, by default, or Done). A view only lists tasks. "Create view" saves it and opens it. A project you no longer have access to returns no tasks.
-- **From search.** Open search (`/`), set the text, the types (tasks, notes, projects), the priority, the status, the due date, the postponement, the tags and the "extras" (is recurring, has content, is deferred, has tags, is assigned to a project, is overdue, has no due date; most go in opposite pairs, choosing one side removes the other), then **"Save as Smart View"** and a name. The Dense interface keeps this single path.
+- **From search.** Open search (`/`), set the text, the types (tasks, notes, projects), the priority, the status, the due date, the postponement, the tags and the "extras" (is recurring, has content, is deferred, has tags, is assigned to a project, is overdue, has no due date, has no area; most go in opposite pairs, choosing one side removes the other), then **"Save as Smart View"** and a name. The Dense interface keeps this single path.
 
 The view saves the text, the types, the priority, **a single status**, the due date, the postponement, the tags and the extras. It does not save the sorting, the grouping or the active/done filter: they are set at each visit.
 

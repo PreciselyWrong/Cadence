@@ -122,7 +122,7 @@ This repository is a fork of [chrisvel/tududi](https://github.com/chrisvel/tudud
 
 Upstream code reads `TUDUDI_*` environment variables: rename them to `CADENCE_*` when merging (shell, Docker, docs and tests included).
 
-Last upstream commit reviewed: `e03bc361b` (v2.1.0). Everything up to it is either taken or deliberately skipped.
+Last upstream commit reviewed: `d69dc95bd` (just after v2.2.0, 2026-12-29). Everything up to it is either taken or deliberately skipped.
 
 A weekly scheduled task in T3 Code reviews what came after and picks only what is useful (selective picks, no full merge since v2.0.0):
 
