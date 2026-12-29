@@ -534,6 +534,22 @@ describe('service worker offline writes', () => {
         expect(sw.outbox()).toHaveLength(0);
     });
 
+    it.each([
+        '/api/login/mfa',
+        '/api/forgot-password',
+        '/api/reset-password',
+        '/api/sign-in-link/redeem',
+        '/api/profile/mfa/enable',
+        '/api/profile/change-password',
+        '/api/profile/api-keys',
+        '/api/profile/ai-settings',
+    ])('never keeps the secrets sent to %s', async (path) => {
+        const sw = loadWorker(down);
+        const response = await sw.request(path, post({ password: 'a' }));
+        expect(response.status).toBe(503);
+        expect(sw.outbox()).toHaveLength(0);
+    });
+
     it('sends « Actualiser les TODO.md » now even behind queued writes', async () => {
         const sw = loadWorker(down);
         await sw.request('/api/task/t1', patch({ name: 'queued' }));

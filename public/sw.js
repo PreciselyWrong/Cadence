@@ -35,6 +35,17 @@ const NO_QUEUE_PATHS = [
     '/api/logout',
     '/api/register',
     '/api/auth/',
+    // Passwords, one-time codes and keys must not sit in IndexedDB, and a
+    // queued « 202 » would look like a sign-in or a change that worked.
+    '/api/forgot-password',
+    '/api/reset-password',
+    '/api/resend-verification',
+    '/api/sign-in-link/',
+    '/api/oidc/',
+    '/api/profile/mfa',
+    '/api/profile/change-password',
+    '/api/profile/api-keys',
+    '/api/profile/ai-settings',
     '/api/csrf-token',
     '/api/assistant',
     '/api/ai/',

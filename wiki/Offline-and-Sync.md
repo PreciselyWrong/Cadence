@@ -10,7 +10,7 @@ Cadence stays usable when the server is unreachable (subway, plane, home network
 | **Web (browser)** and **Linux client** | A service worker keeps the application and the server's latest responses, and queues your writes | Screens already opened once online, plus your pending writes |
 | **Firefox add-on** | Nothing: it only saves online | Nothing ("Server unreachable. Nothing was saved." message) |
 
-What stays **online only**, everywhere: the AI (filing, proposals, previews), sign-in, push notifications, CalDAV and calendar feeds, Google sync, Telegram, MCP pairing, administration, link previews, file uploads (attachments, banners, avatars). These functions answer "unavailable" offline and the screen shows its usual error.
+What stays **online only**, everywhere: the AI (filing, proposals, previews), sign-in, passwords, two-factor codes and API keys (never kept in the queue), push notifications, CalDAV and calendar feeds, Google sync, Telegram, MCP pairing, administration, link previews, file uploads (attachments, banners, avatars). These functions answer "unavailable" offline and the screen shows its usual error.
 
 ## Web and Linux client
 
