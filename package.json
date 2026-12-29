@@ -247,7 +247,10 @@
     "undici": "$undici",
     "serialize-javascript": "^7.1.3",
     "zod": "^4.6.6",
-    "dompurify": "^3.4.17"
+    "dompurify": "^3.4.17",
+    "exceljs": {
+      "unzipper": "^0.12.5"
+    }
   },
   "lint-staged": {
     "frontend/**/*.{js,jsx,ts,tsx}": [
