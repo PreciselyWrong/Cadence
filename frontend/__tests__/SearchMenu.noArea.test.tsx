@@ -41,11 +41,12 @@ describe('SearchMenu no area filter', () => {
                         selectedFilters={['Task']}
                         onFilterToggle={jest.fn()}
                         onClose={jest.fn()}
+                        navRef={{ current: null }}
                     />
                 </MemoryRouter>
             );
         });
-        fireEvent.click(screen.getByText('search.criteria'));
+        fireEvent.click(screen.getByText('More filters'));
 
         fireEvent.click(screen.getByText('search.extrasFilter.hasNoProject'));
         fireEvent.click(screen.getByText('search.extrasFilter.hasNoArea'));

@@ -243,12 +243,10 @@ describe('Calendar page month navigation', () => {
         });
         renderCalendar();
 
-        const todayButton = await screen.findByText('calendar.today');
-        const target =
-            direction === 'prev'
-                ? todayButton.previousElementSibling
-                : todayButton.nextElementSibling;
-        fireEvent.click(target as Element);
+        const target = await screen.findByRole('button', {
+            name: new RegExp(`(^|\\.)${direction}\\w* ?month$`, 'i'),
+        });
+        fireEvent.click(target);
 
         expect(await screen.findByText(expected)).toBeInTheDocument();
     });
