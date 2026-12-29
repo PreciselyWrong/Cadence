@@ -3833,7 +3833,8 @@
       "hasNoTags": "no tiene Etiquetas",
       "hasNoDueDate": "no tiene Fecha de vencimiento",
       "isAssignedToProject": "está Asignado al Proyecto",
-      "hasNoProject": "no tiene Proyecto"
+      "hasNoProject": "no tiene Proyecto",
+      "hasNoArea": "no tiene Área"
     },
     "groups": {
       "Link": "Enlaces",

@@ -3898,7 +3898,8 @@
       "hasNoTags": "не має тегів",
       "hasNoDueDate": "не має терміну",
       "isAssignedToProject": "призначено проекту",
-      "hasNoProject": "не має проекту"
+      "hasNoProject": "не має проекту",
+      "hasNoArea": "не має області"
     },
     "groups": {
       "Link": "Посилання",

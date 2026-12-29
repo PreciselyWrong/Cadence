@@ -3846,7 +3846,8 @@
       "hasNoTags": "non ha Tag",
       "hasNoDueDate": "non ha Scadenza",
       "isAssignedToProject": "è Assegnato al Progetto",
-      "hasNoProject": "non ha Progetto"
+      "hasNoProject": "non ha Progetto",
+      "hasNoArea": "non ha Area"
     },
     "groups": {
       "Link": "Link",

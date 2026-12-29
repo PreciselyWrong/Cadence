@@ -4214,7 +4214,8 @@
       "hasNoTags": "nemajú štítky",
       "hasNoDueDate": "nemajú termín",
       "isAssignedToProject": "sú priradené k projektu",
-      "hasNoProject": "nemajú projekt"
+      "hasNoProject": "nemajú projekt",
+      "hasNoArea": "nemá oblasť"
     },
     "saveAsSmartView": "Uložiť ako inteligentné zobrazenie",
     "viewName": "Názov zobrazenia",

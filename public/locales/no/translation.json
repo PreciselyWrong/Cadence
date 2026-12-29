@@ -3841,7 +3841,8 @@
       "hasNoTags": "har ingen Tagger",
       "hasNoDueDate": "har ingen Forfallsdato",
       "isAssignedToProject": "er Tildelt Prosjekt",
-      "hasNoProject": "har ikke Prosjekt"
+      "hasNoProject": "har ikke Prosjekt",
+      "hasNoArea": "har ikke Område"
     },
     "groups": {
       "Link": "Lenker",

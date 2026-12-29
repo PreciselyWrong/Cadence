@@ -3840,7 +3840,8 @@
       "hasNoTags": "không có Thẻ",
       "hasNoDueDate": "không có Hạn",
       "isAssignedToProject": "được Giao cho Dự án",
-      "hasNoProject": "không có Dự án"
+      "hasNoProject": "không có Dự án",
+      "hasNoArea": "không có Khu vực"
     },
     "groups": {
       "Link": "Liên kết",

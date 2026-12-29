@@ -3841,7 +3841,8 @@
       "hasNoTags": "δεν έχει Ετικέτες",
       "hasNoDueDate": "δεν έχει Προθεσμία",
       "isAssignedToProject": "είναι Ανατεθειμένο σε Έργο",
-      "hasNoProject": "δεν έχει Έργο"
+      "hasNoProject": "δεν έχει Έργο",
+      "hasNoArea": "δεν έχει Περιοχή"
     },
     "groups": {
       "Link": "Συνδέσμοι",
