@@ -663,20 +663,10 @@ const Calendar: React.FC = () => {
     const navigateView = (direction: 'prev' | 'next') => {
         setCurrentDate((prev) => {
             if (view === 'year') {
-                const newDate = new Date(prev);
-                newDate.setFullYear(
-                    prev.getFullYear() + (direction === 'prev' ? -1 : 1)
-                );
-                return newDate;
+                return addMonths(prev, direction === 'prev' ? -12 : 12);
             }
             if (view === 'month' || view === 'agenda') {
-                const newDate = new Date(prev);
-                if (direction === 'prev') {
-                    newDate.setMonth(prev.getMonth() - 1);
-                } else {
-                    newDate.setMonth(prev.getMonth() + 1);
-                }
-                return newDate;
+                return addMonths(prev, direction === 'prev' ? -1 : 1);
             } else if (view === 'week') {
                 return direction === 'prev'
                     ? addWeeks(prev, -1)
