@@ -38,7 +38,7 @@ This document explains how Views work in Cadence from a user behavior perspectiv
    - Set due date filter (Today, This Week, Overdue, etc.)
    - Set defer filter (Deferred, Not Deferred, etc.)
    - Add tags
-   - Add extras (Recurring, Has Content, Deferred, Has Tags, Assigned to Project, Overdue, No Due Date). Most come in pairs with an opposite (is not Recurring, has no Content, is not Deferred, has no Tags, has no Project); picking one side drops the other
+   - Add extras (Recurring, Has Content, Deferred, Has Tags, Assigned to Project, Overdue, No Due Date). Most come in pairs with an opposite (is not Recurring, has no Content, is not Deferred, has no Tags, has no Project); picking one side drops the other. Has no Area has no opposite; combine it with has no Project to find tasks that are not filed anywhere
 
 3. **Click "Save as View"**
 4. **Enter a name** for your view
@@ -210,7 +210,7 @@ When you open a view, it displays:
 | `due` | String | Due date filter: "today", "tomorrow", "this_week", "next_week", "next_month" (nullable). `this_week` is the same rolling window as `next_week` |
 | `defer` | String | Defer-until filter: "today", "tomorrow", "this_week", "next_week", "next_month" (nullable). For deferred or not deferred items use the `deferred` and `not_deferred` extras |
 | `tags` | JSON Array | Tag names to filter by |
-| `extras` | JSON Array | Extra filters: "recurring", "not_recurring", "overdue", "has_content", "no_content", "deferred", "not_deferred", "has_tags", "no_tags", "no_due_date", "assigned_to_project", "no_project" |
+| `extras` | JSON Array | Extra filters: "recurring", "not_recurring", "overdue", "has_content", "no_content", "deferred", "not_deferred", "has_tags", "no_tags", "no_due_date", "assigned_to_project", "no_project", "no_area" |
 | `project_uid` | String | Project the view is narrowed to (nullable: all projects) |
 | `is_pinned` | Boolean | Whether view is pinned to sidebar |
 | `created_at` | DateTime | When view was created |

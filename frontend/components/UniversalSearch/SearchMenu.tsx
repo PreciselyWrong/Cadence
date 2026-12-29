@@ -89,6 +89,7 @@ const extrasOptions = [
         labelKey: 'search.extrasFilter.isAssignedToProject',
     },
     { value: 'no_project', labelKey: 'search.extrasFilter.hasNoProject' },
+    { value: 'no_area', labelKey: 'search.extrasFilter.hasNoArea' },
 ];
 
 // Each extra and its opposite can't both apply, so picking one drops the other
