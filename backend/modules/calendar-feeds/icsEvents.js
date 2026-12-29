@@ -5,6 +5,13 @@ const moment = require('moment-timezone');
 
 const MAX_ITERATIONS = 20000;
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// A calendar date as a day count.
+function dayNumber(year, month, day) {
+    return Date.UTC(year, month - 1, day) / MS_PER_DAY;
+}
+
 const PROPERTY_NAME = /^([A-Za-z-]+)[;:]/;
 
 // The date part of a DTSTART/DTEND line as a day count, or null when it
