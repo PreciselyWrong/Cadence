@@ -25,6 +25,9 @@ const mockSearchUniversal = searchUniversal as jest.MockedFunction<
     typeof searchUniversal
 >;
 
+// jsdom has no scrollIntoView, which the active result calls.
+Element.prototype.scrollIntoView = jest.fn();
+
 interface Deferred {
     promise: Promise<any>;
     resolve: (value: any) => void;
@@ -54,6 +57,8 @@ const props = (searchQuery: string, selectedFilters: string[] = ['Task']) => ({
     selectedTags: [],
     selectedExtras: [],
     onClose: jest.fn(),
+    navRef: { current: null } as any,
+    onCounts: jest.fn(),
 });
 
 const renderResults = (searchQuery: string, selectedFilters?: string[]) =>

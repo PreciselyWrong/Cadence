@@ -162,7 +162,7 @@ jest.mock('../../Shared/MarkdownRenderer', () => ({
 // focused on row layout + expansion. The stub only picks a status.
 jest.mock('../TaskStatusControl', () => ({
     __esModule: true,
-    default: ({ task, onTaskUpdate, onToggleCompletion }: any) => (
+    default: ({ task, onTaskUpdate }: any) => (
         <div data-testid="status-control">
             {['in_progress', 'done'].map((status) => (
                 <button
@@ -171,13 +171,6 @@ jest.mock('../TaskStatusControl', () => ({
                     onClick={() => onTaskUpdate?.({ ...task, status })}
                 />
             ))}
-            {onToggleCompletion && (
-                <button
-                    type="button"
-                    aria-label={`complete ${task.name}`}
-                    onClick={() => onToggleCompletion()}
-                />
-            )}
         </div>
     ),
 }));
@@ -873,17 +866,18 @@ describe('TaskRow', () => {
             blocked_by_count: 1,
             subtasks: [subtask],
         });
-        const updateTaskMock = tasksService.updateTask as jest.Mock;
-        updateTaskMock.mockReset();
-        updateTaskMock.mockResolvedValue({ ...subtask, status: 'done' });
         const toggleMock = tasksService.toggleTaskCompletion as jest.Mock;
         toggleMock.mockReset();
-        toggleMock.mockResolvedValue({
-            ...parent,
-            status: 'done',
-            is_blocked: false,
-            blocked_by_count: 0,
-        });
+        toggleMock.mockImplementation(async (uid: string) =>
+            uid === 'sub-1'
+                ? { ...subtask, status: 'done' }
+                : {
+                      ...parent,
+                      status: 'done',
+                      is_blocked: false,
+                      blocked_by_count: 0,
+                  }
+        );
         const fetchMock = tasksService.fetchTaskByUid as jest.Mock;
         fetchMock.mockReset();
         fetchMock.mockResolvedValue({
@@ -896,13 +890,12 @@ describe('TaskRow', () => {
         expect(screen.getByTestId('task-blocked-badge')).toBeInTheDocument();
 
         fireEvent.click(screen.getByTitle('Show subtasks'));
-        const donePicks = await screen.findAllByLabelText('pick done');
-        fireEvent.click(donePicks[donePicks.length - 1]);
+        await screen.findByText('Book hotel');
+        const circles = screen.getAllByTestId('task-check-circle');
+        fireEvent.click(circles[circles.length - 1]);
 
         await waitFor(() =>
-            expect(updateTaskMock).toHaveBeenCalledWith('sub-1', {
-                status: 'done',
-            })
+            expect(toggleMock).toHaveBeenCalledWith('sub-1', expect.anything())
         );
         // The list row must drop the stale blocker count before the parent
         // is completed, otherwise the confirmation still fires.
@@ -910,9 +903,7 @@ describe('TaskRow', () => {
             expect(screen.queryByTestId('task-blocked-badge')).toBeNull()
         );
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'complete Buy tickets' })
-        );
+        fireEvent.click(screen.getAllByTestId('task-check-circle')[0]);
 
         await waitFor(() =>
             expect(toggleMock).toHaveBeenCalledWith(
@@ -938,9 +929,7 @@ describe('TaskRow', () => {
         toggleMock.mockReset();
 
         renderRow(parent);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'complete Buy tickets' })
-        );
+        fireEvent.click(screen.getAllByTestId('task-check-circle')[0]);
 
         expect(await screen.findByText('Task is blocked')).toBeInTheDocument();
         expect(screen.getByText(/Complete it anyway/)).toBeInTheDocument();
