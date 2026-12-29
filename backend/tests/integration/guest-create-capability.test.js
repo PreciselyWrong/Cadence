@@ -73,7 +73,10 @@ describe('Creating projects and areas needs the create projects capability', () 
             fields: { name: { value: 'Mine', hlc } },
         });
         const res = await agent.post('/api/v1/sync/push').send({
-            ops: [op('project', 'guestproject01'), op('area', 'guestarea00001')],
+            ops: [
+                op('project', 'guestproject01'),
+                op('area', 'guestarea00001'),
+            ],
         });
         expect(res.body.results.map((r) => [r.status, r.reason])).toEqual([
             ['rejected', 'forbidden'],

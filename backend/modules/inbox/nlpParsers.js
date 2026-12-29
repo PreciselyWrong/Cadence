@@ -493,9 +493,7 @@ const trimTrailingPunctuation = (value) => {
 const parsePersonRef = (text) => {
     const match = /(^|\s)@(?:"([^"]+)"|([^\s"@]+))/u.exec(text);
     if (!match) return null;
-    const name = trimTrailingPunctuation(
-        match[2] || match[3] || ''
-    ).trim();
+    const name = trimTrailingPunctuation(match[2] || match[3] || '').trim();
     if (!name) return null;
     const start = match.index + match[1].length;
     const raw = match[2] ? match[0].slice(match[1].length) : `@${name}`;
